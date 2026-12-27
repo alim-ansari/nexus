@@ -7,6 +7,7 @@ cp -R dist/portable "$tmp/app"
 cp site/{index.html,style.css,platforms.js,dashboard.png} "$tmp/"
 cp apps/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 "$tmp/inter.woff2"
 cp apps/web/node_modules/@fontsource-variable/inter/LICENSE "$tmp/INTER-LICENSE.txt"
+node -e 'const fs=require("node:fs");const dir="dist/releases/v1.1.0";const assets=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/^NEXUS-[A-Za-z0-9._-]+$/.test(f)):[]; console.log("window.nexusDownloads="+JSON.stringify(assets)+";");' > "$tmp/downloads.js"
 touch "$tmp/.nojekyll"
 if [[ -d dist/pages ]]; then mv dist/pages "$tmp-previous"; fi
 mv "$tmp" dist/pages

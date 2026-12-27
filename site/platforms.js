@@ -1,3 +1,4 @@
+const available = new Set(window.nexusDownloads ?? []);
 const base = "https://github.com/alim-ansari/nexus/releases/download/v1.1.0/";
 const devices = {
   Windows: {
@@ -52,10 +53,24 @@ function select(name) {
   for (const button of tabs.children)
     button.setAttribute("aria-pressed", String(button.textContent === name));
   const device = devices[name];
+  const files = device.links.filter(
+    ([, file]) => file.startsWith("./") || available.has(file),
+  );
+  if (!files.length) {
+    document.querySelector("#target").textContent = name + " · Web app";
+    document.querySelector("#steps").textContent =
+      "The native download is being prepared. You can install the offline web app from your browser now.";
+    const a = document.createElement("a");
+    a.className = "button";
+    a.href = "./app/";
+    a.textContent = "Open app ↗";
+    actions.replaceChildren(a);
+    return;
+  }
   document.querySelector("#target").textContent = device.title;
   document.querySelector("#steps").textContent = device.steps;
   actions.replaceChildren();
-  for (const [text, file] of device.links) {
+  for (const [text, file] of files) {
     const a = document.createElement("a");
     a.className = "button";
     a.textContent = text;
