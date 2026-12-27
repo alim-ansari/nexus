@@ -1,0 +1,41 @@
+.wealth {
+  font-variant-numeric: tabular-nums;
+}
+.wealth progress {
+  display: block;
+  height: 12px;
+  margin: 4px 0;
+}
+.wealth progress.spending {
+  accent-color: #bf7841;
+}
+.wealth .db-card > svg {
+  color: var(--accent);
+}
+.wealth h2,
+.wealth h3 {
+  margin: 12px 0;
+}
+.wealth .db-card h3 {
+  margin: 0;
+}
+.wealth .db-card {
+  gap: 8px;
+}
+.wealth .db-card strong {
+  overflow-wrap: anywhere;
+}
+.wealth code {
+  display: block;
+  white-space: pre-wrap;
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.wealth .box label {
+  margin-top: 12px;
+}
+.wealth .db-card small {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ $(uname -sm) == 'Linux x86_64' ]]
+pnpm --filter @nexus/web exec vite build --config desktop.config.ts
+cargo build --manifest-path desktop/Cargo.toml --locked --release
+mkdir -p dist
+install -m755 desktop/target/release/nexus dist/NEXUS
+install -m755 scripts/install-desktop dist/install
+install -m644 desktop/icons/icon.png dist/nexus.png
+install -m644 docs/desktop.md dist/README.md
+cd dist
+tar -czf NEXUS-linux-x86_64.tar.gz --transform='s,^,NEXUS-linux/,' NEXUS nexus.png install README.md
+sha256sum NEXUS NEXUS-linux-x86_64.tar.gz > SHA256SUMS

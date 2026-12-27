@@ -1,0 +1,278 @@
+.planning {
+  min-width: 0;
+}
+.planning .box {
+  min-width: 0;
+}
+.planning .plain {
+  text-align: left;
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  min-width: 0;
+  gap: 5px;
+}
+.planning .plain:hover h3 {
+  color: var(--accent);
+}
+.full {
+  grid-column: 1/-1;
+}
+.fields textarea {
+  min-height: 85px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  font-weight: 400;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.workspace input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex: none;
+  accent-color: var(--accent);
+  margin: 0;
+  padding: 0;
+}
+.checkfield,
+.days label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  font-weight: 500;
+}
+.days,
+.datePick,
+.hours,
+.slot,
+.logline,
+.calbar,
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.days,
+.datePick,
+.calbar,
+.hours,
+.logline {
+  flex-wrap: wrap;
+}
+.datePick,
+.calbar {
+  margin: 18px 0;
+}
+.datePick button,
+.calbar button {
+  min-height: 40px;
+  min-width: 32px;
+}
+.datePick input,
+.hours input,
+.logline input,
+.calbar select {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 42px;
+  max-width: 100%;
+  background: var(--card);
+  color: var(--text);
+}
+.datePick .secondary,
+.planning .secondary {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+.planning button:disabled {
+  opacity: 0.55;
+}
+.hours {
+  margin: 18px 0 6px;
+}
+.hours input {
+  margin-left: 8px;
+}
+.summary {
+  margin: 10px 0 18px;
+  padding: 14px 16px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.slot {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  justify-content: start;
+  padding: 14px 0;
+  text-align: left;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.slot .secondary,
+.slot .danger,
+.slot > .plain + small {
+  margin-left: auto;
+}
+.slot .plain {
+  flex: 1;
+}
+.meter {
+  margin: 18px 0;
+}
+.meter progress {
+  accent-color: var(--accent);
+  flex: 1;
+  height: 12px;
+  min-width: 60px;
+}
+.meter span {
+  font-size: 14px;
+}
+.heat {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 4px;
+  margin: 22px 0 9px;
+}
+.heat button {
+  background: var(--line);
+  height: 22px;
+  border-radius: 4px;
+}
+.heat button.met {
+  background: var(--accent);
+}
+.heat button.rest {
+  background: var(--paper);
+  border: 1px dashed var(--line);
+}
+.heat button.skip {
+  background: #bc9049;
+}
+.heat button:hover {
+  outline: 1px solid var(--accent);
+}
+.compact {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.compact h3 {
+  font-size: 16px;
+}
+.logline input {
+  width: 104px;
+}
+.timer {
+  font-size: clamp(40px, 8vw, 84px);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  margin: 18px 0;
+}
+.calbar select:first-of-type {
+  margin-left: auto;
+}
+.calendar .fc {
+  --fc-border-color: var(--line);
+  --fc-page-bg-color: var(--card);
+  --fc-today-bg-color: var(--soft);
+  --fc-neutral-bg-color: var(--soft);
+  --fc-list-event-hover-bg-color: var(--soft);
+  background: var(--card);
+  font-size: 14px;
+}
+.fc .fc-event {
+  cursor: pointer;
+}
+.fc .fc-daygrid-day-number {
+  padding: 7px;
+}
+.fc .fc-col-header-cell-cushion {
+  font-weight: 550;
+  padding: 10px 0;
+  color: var(--muted);
+}
+.calendar summary,
+.planning summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.workspace aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+}
+.workspace aside nav {
+  margin: 26px 0;
+}
+.workspace aside.open {
+  position: fixed;
+}
+@media (max-width: 760px) {
+  .heat {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+  }
+  .calbar,
+  .datePick,
+  .hours,
+  .logline {
+    gap: 6px;
+  }
+  .calbar select:first-of-type {
+    margin-left: 0;
+  }
+  .calendar .fc {
+    font-size: 11px;
+  }
+  .calendar .fc .fc-daygrid-day-number {
+    padding: 3px;
+  }
+  .planning .filters {
+    gap: 6px;
+  }
+  .planning .filters button {
+    padding: 9px;
+  }
+  .hours label {
+    width: 46%;
+  }
+  .hours input {
+    margin-left: 0;
+    width: 100%;
+  }
+  .planning .primary {
+    font-size: 14px;
+  }
+}
+.horizon {
+  background: var(--card);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  max-width: 100%;
+}
+.today-strip {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.today-strip button {
+  padding: 14px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 10px;
+  text-align: left;
+  justify-content: start;
+  flex: 1;
+  min-width: min(100%, 210px);
+}

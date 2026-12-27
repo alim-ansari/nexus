@@ -1,0 +1,33 @@
+{
+  "name": "nexus",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.25.0",
+  "scripts": {
+    "desktop:build": "bash scripts/build-desktop",
+    "android:build": "bash scripts/build-android",
+    "desktop:sign": "bash scripts/sign-desktop",
+    "dev:local": "node scripts/local.mjs",
+    "demo": "pnpm --filter @nexus/web build && pnpm --filter @nexus/api exec tsx ../../demo/server.ts",
+    "dev": "TURBO_TELEMETRY_DISABLED=1 turbo dev",
+    "build": "TURBO_TELEMETRY_DISABLED=1 turbo build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint apps packages tests scripts demo",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "test:restore": "pnpm --filter @nexus/api exec tsx ../../tests/drill.ts",
+    "api": "pnpm --filter @nexus/api exec tsx server.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "mongodb-memory-server-core": "^11.6.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
+  }
+}

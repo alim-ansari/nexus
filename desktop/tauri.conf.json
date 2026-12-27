@@ -1,0 +1,22 @@
+{
+  "productName": "NEXUS",
+  "identifier": "local.nexus.desktop",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "NEXUS",
+        "width": 1240,
+        "height": 810,
+        "minWidth": 700,
+        "minHeight": 530,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' blob: ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": { "icon": ["icons/icon.png", "icons/icon.ico"] }
+}

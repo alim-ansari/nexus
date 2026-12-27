@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+bin="$HOME/.local/bin/nexus"
+share="${XDG_DATA_HOME:-$HOME/.local/share}"
+launcher="$share/applications/local.nexus.desktop"
+icon="$share/icons/hicolor/512x512/apps/local-nexus.png"
+for path in "$bin" "$launcher" "$icon"; do
+  if [[ -e "$path" || -L "$path" ]]; then
+    echo "Already exists at $path. Use Settings in NEXUS for updates." >&2
+    exit 1
+  fi
+done
+missing=$(ldd ./NEXUS | grep 'not found' || true)
+if [[ -n $missing ]]; then echo "$missing" >&2; exit 1; fi
+install -D -m755 NEXUS "$bin"
+install -D -m644 nexus.png "$icon"
+mkdir -p "$(dirname "$launcher")"
+cat > "$launcher" <<ENTRY
+[Desktop Entry]
+Type=Application
+Name=NEXUS
+Comment=Personal offline workspace
+Exec="$bin"
+Icon=local-nexus
+Terminal=false
+Categories=Office;
+ENTRY
+echo "Launch NEXUS from your applications menu or run $bin"

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+settings=.local/production/settings
+# Use the generated configuration consistently, including after closing enrollment.
+unset INVITATION_FILE NEXUS_BIND NEXUS_DOMAIN
+compose() {
+  docker compose --project-name nexus-production --env-file "$settings" -f compose.production.yaml "$@"
+}
+if [[ ${1:-} == init ]]; then
+  shift
+  exec node scripts/production.mjs init "$@"
+fi
+node scripts/production.mjs check
+compose config --quiet
+case "${1:-}" in
+  check) docker info >/dev/null ;;
+  up) compose up -d --wait --build ;;
+  status) compose ps ;;
+  close)
+    node scripts/production.mjs close
+    compose up -d --wait --no-deps --force-recreate api
+    ;;
+  smoke)
+    domain=$(sed -n 's/^NEXUS_DOMAIN=//p' "$settings")
+    curl --fail --silent --show-error --max-time 15 "https://$domain/api/health" | grep -F '"connected":true'
+    curl --fail --silent --show-error --max-time 15 --head "https://$domain/" | grep -i '^content-security-policy:'
+    ;;
+  restore)
+    archive=${2:?Supply an encrypted archive on a fresh host}
+    [[ -f "$archive" && -s "$archive" ]] || exit 2
+    volumes=$(docker volume ls --format '{{.Name}}')
+    if grep -qx nexus-production_database <<<"$volumes"; then
+      echo "Restore requires a fresh host with no production database volume." >&2
+      exit 1
+    fi
+    gpg --decrypt "$archive" > /dev/null
+    node scripts/production.mjs close
+    compose up -d --wait mongo
+    compose exec -T mongo mongosh --quiet --eval '
+      const target = db.getSiblingDB("nexus");
+      target.auth("nexus", require("fs").readFileSync("/run/secrets/mongo_app","utf8").trim());
+      if (target.getCollectionNames().length) quit(1);
+    '
+    gpg --decrypt "$archive" |
+      compose exec -T mongo mongorestore --username nexus --authenticationDatabase nexus --config=/run/secrets/mongo_tools --archive --gzip --stopOnError --nsInclude='nexus.*' --nsExclude='nexus.sessions'
+    echo "Restored. Start services with scripts/production up and verify from a clean browser."
+    ;;
+  backup)
+    target=${2:?Provide an existing directory outside the repository}
+    recipient=${3:?Provide a trusted GPG recipient fingerprint}
+    [[ $recipient =~ ^[A-Fa-f0-9]{40,64}$ ]] || exit 2
+    dir=$(realpath -e "$target")
+    [[ -d $dir && -w $dir && "$dir/" != "$PWD/"* ]] || exit 2
+    gpg --batch --list-keys "$recipient" >/dev/null
+    file=$(mktemp "$dir/nexus-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+    trap 'rm -f "$file"' EXIT
+    compose ps --status running --services | grep -qx api
+    trap 'rm -f "$file"; compose start api' EXIT
+    compose stop api
+    compose exec -T mongo mongodump --db nexus --username nexus --authenticationDatabase nexus --config=/run/secrets/mongo_tools --excludeCollection=sessions --archive --gzip |
+      gpg --batch --encrypt --recipient "$recipient" > "$file"
+    test -s "$file"
+    mv "$file" "$file.archive.gz.gpg"
+    echo "Saved $file.archive.gz.gpg"
+    ;;
+  *) echo "Use init, check, up, close, status, smoke, backup or restore." >&2; exit 2 ;;
+esac

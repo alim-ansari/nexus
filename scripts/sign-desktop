@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+key=${NEXUS_SIGNING_KEY:-.local/issuer/update.pem}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+openssl pkey -in "$key" -pubout -outform DER | tail -c32 | base64 | cmp - desktop/update.pub
+version=$(awk -F'"' '/^version[ ]*=/{print $2;exit}' desktop/Cargo.toml)
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+cmp dist/NEXUS desktop/target/release/nexus
+printf 'NEXUS-LINUX-X86_64-1 %s\n' "$version" > "$tmp/payload"
+cat dist/NEXUS >> "$tmp/payload"
+openssl pkeyutl -sign -rawin -inkey "$key" -in "$tmp/payload" -out "$tmp/signature"
+openssl pkey -in "$key" -pubout > "$tmp/pub"
+openssl pkeyutl -verify -rawin -pubin -inkey "$tmp/pub" -in "$tmp/payload" -sigfile "$tmp/signature"
+cat "$tmp/signature" "$tmp/payload" > dist/NEXUS-linux.nexus-update
+printf '{"version":"%s","notes":"NEXUS %s for Linux x86_64"}\n' "$version" "$version" > dist/linux.json

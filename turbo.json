@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["packages/**/*.ts", "tsconfig.json"],
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["MONGO_URI", "ORIGIN"]
+    },
+    "build": { "outputs": ["dist/**"] },
+    "@nexus/api#build": { "cache": false }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@nexus/api",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.1",
+    "argon2": "^0.45.3",
+    "fastify": "^5.12.10",
+    "mongoose": "^9.13.6",
+    "otpauth": "^9.6.0",
+    "socket.io": "^4.8.4",
+    "tsx": "^4.23.16"
+  },
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "build": "tsc --noEmit -p ../../tsconfig.json"
+  }
+}

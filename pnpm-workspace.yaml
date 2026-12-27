@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - argon2
+  - esbuild
+overrides:
+  'workbox-build>glob': '^14.0.6'
+  'mongodb-memory-server-core>mongodb': '^7.9.1'

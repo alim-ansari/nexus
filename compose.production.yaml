@@ -1,0 +1,97 @@
+name: nexus-production
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+services:
+  mongo:
+    <<: *runtime
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: administrator
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root
+    networks: [private]
+    secrets: [mongo_root, mongo_app, mongo_tools]
+    volumes:
+      - database:/data/db
+      - ./infrastructure/init-mongo.js:/docker-entrypoint-initdb.d/10-nexus.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok || quit(1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 60s
+  api:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      target: api
+    environment:
+      ORIGIN: https://${NEXUS_DOMAIN:?Set NEXUS_DOMAIN}
+      MONGO_URI: mongodb://mongo:27017/nexus
+      MONGO_PASSWORD_FILE: /run/secrets/mongo_app
+      INVITATION_FILE: ${INVITATION_FILE:-}
+    secrets: [mongo_app, invitation]
+    networks: [private, edge]
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  web:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      target: web
+    networks: [edge]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SITE: https://${NEXUS_DOMAIN:?Set NEXUS_DOMAIN}
+      SOCKET_ORIGIN: wss://${NEXUS_DOMAIN:?Set NEXUS_DOMAIN}
+    ports:
+      - "${NEXUS_BIND:?Set NEXUS_BIND}:80:80"
+      - "${NEXUS_BIND:?Set NEXUS_BIND}:443:443"
+    volumes:
+      - certificates:/data
+      - config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+networks:
+  private:
+    internal: true
+  edge:
+volumes:
+  database:
+  certificates:
+  config:
+secrets:
+  mongo_root:
+    file: ./.local/production/mongo_root
+  mongo_app:
+    file: ./.local/production/mongo_app
+  mongo_tools:
+    file: ./.local/production/mongo_tools
+  invitation:
+    file: ./.local/production/invitation

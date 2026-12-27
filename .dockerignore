@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/.turbo
+.git
+.env*
+test-results
+playwright-report
+*.log
+*.gz
+.local
+**/.env*
+**/*.key
+**/*.pem
+**/*.gpg
+**/*.archive
+**/.local
+desktop/target

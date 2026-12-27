@@ -1,0 +1,196 @@
+aside {
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  overflow: auto;
+}
+aside nav {
+  margin: 24px 0;
+}
+aside summary,
+.db summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px;
+}
+.bottom button:not(:nth-child(3)) {
+  max-width: 20%;
+}
+.bottom span {
+  max-width: 100%;
+}
+.db,
+.db fieldset,
+.db-line > * {
+  min-width: 0;
+}
+.db {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.db :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 42px;
+  background: var(--paper);
+  color: var(--text);
+  padding: 9px;
+  width: 100%;
+  margin-top: 5px;
+  max-width: 100%;
+  font-weight: 400;
+}
+.db :is(input[type="checkbox"], progress) {
+  accent-color: var(--button);
+}
+.db progress {
+  width: 100%;
+}
+.db :is(button, summary) {
+  min-height: 36px;
+}
+.db-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+}
+.db-line > label:not(:has([type="checkbox"])) {
+  flex: 1 1 150px;
+}
+.db-line label {
+  margin: 0;
+}
+.db-field {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.db-field .db-line {
+  margin: 0 0 10px;
+}
+.db-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(205px, 100%), 1fr));
+  gap: 12px;
+}
+.db-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  background: var(--card);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  min-width: 0;
+  margin: 5px 0;
+}
+.db-card > *,
+.db-line button {
+  max-width: 100%;
+  white-space: normal;
+}
+.db-card > div {
+  max-height: 120px;
+  overflow: auto;
+}
+.db .db-card.db-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+}
+.db small,
+.db .help {
+  color: var(--muted);
+  font-size: 13px;
+}
+.db .help {
+  margin: 12px 0;
+}
+.db .db-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+  justify-content: start;
+}
+.db-scroll,
+.db-board {
+  overflow-x: auto;
+}
+.db-board {
+  display: flex;
+  gap: 12px;
+}
+.db-board section {
+  flex: 0 0 234px;
+  background: var(--soft);
+  padding: 10px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.db table {
+  width: 100%;
+  background: var(--card);
+}
+.db td,
+.db th {
+  padding: 10px;
+  text-align: left;
+  min-width: 135px;
+  max-width: 280px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.db th,
+.db-options {
+  background: var(--soft);
+}
+.db-options {
+  border-radius: 10px;
+  padding: 0 10px;
+}
+.db-options[open] {
+  padding-bottom: 6px;
+}
+.db-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  min-width: 660px;
+}
+.db-calendar > div {
+  padding: 5px;
+  min-height: 86px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.db-calendar button {
+  display: block;
+}
+.db-timeline {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+.db-timeline section {
+  margin: 18px 0;
+}
+@media (max-width: 600px) {
+  .db .box,
+  .db.box {
+    padding: 14px;
+  }
+  .db-line > label:not(:has([type="checkbox"])) {
+    flex-basis: 125px;
+  }
+}
+.db [dir="rtl"],
+.db :is(td, div, button):lang(ar) {
+  font-size: 1.15rem;
+  line-height: 2;
+}
+.db :is(td, .db-link, .db-card > div) {
+  unicode-bidi: plaintext;
+}

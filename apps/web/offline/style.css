@@ -1,0 +1,66 @@
+.offline .access {
+  padding-block: 84px;
+}
+.offline .panel .primary {
+  margin-top: 18px;
+}
+.offline .field {
+  margin-bottom: 14px;
+}
+.offline .field input[type="file"] {
+  display: block;
+  padding-block: 12px;
+  width: 100%;
+}
+.offline .sub {
+  margin-bottom: 22px;
+}
+.offline footer {
+  bottom: 20px;
+}
+.vault-tools {
+  display: grid;
+  gap: 14px;
+  margin-block: 18px;
+}
+.vault-tools form {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.vault-tools .chooser {
+  max-height: 260px;
+  overflow: auto;
+}
+.compare {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.compare > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+.compare section {
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 0;
+  max-height: 290px;
+  overflow: auto;
+}
+.compare pre {
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+.local-alert {
+  padding: 8px;
+  background: var(--soft);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .compare > div {
+    grid-template-columns: 1fr;
+  }
+}

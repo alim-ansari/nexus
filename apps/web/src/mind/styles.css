@@ -1,0 +1,372 @@
+.mind,
+.writer,
+.writer fieldset,
+.mindlist,
+.study,
+.docrow {
+  min-width: 0;
+}
+.mind .secondary,
+.writer .secondary {
+  font-size: 14px;
+  padding: 8px 14px;
+  min-height: 40px;
+}
+.mindfilters,
+.month-label,
+.dochead,
+.studyhead,
+.deckbar,
+.grades,
+.modes,
+.tools,
+.flashcard small,
+.docrow small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mindfilters,
+.deckbar,
+.modes,
+.dochead {
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.mindfilters .input {
+  height: 44px;
+  flex: 1;
+  min-width: min(100%, 230px);
+}
+.mindfilters select,
+.deckbar select {
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 9px;
+}
+.mind button[aria-pressed="true"],
+.writer button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.diary {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+}
+.month-label {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.month-label button {
+  width: 32px;
+  height: 32px;
+}
+.monthgrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 2px;
+}
+.monthgrid button {
+  min-height: 34px;
+  position: relative;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.monthgrid button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+.monthgrid button:hover:not(:disabled) {
+  background: var(--soft);
+}
+.monthgrid .written::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  border-radius: 50%;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+}
+.monthgrid .current {
+  border: 1px solid var(--accent);
+}
+.monthgrid button[aria-pressed="true"] {
+  background: var(--button);
+  color: white;
+}
+.mindlist > .box {
+  margin: 0 0 16px;
+}
+.mindlist .quiet {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.mainlink {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  gap: 6px;
+}
+.docrow .mainlink {
+  width: 100%;
+}
+.docrow small {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.docrow h3,
+.mainlink h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mainlink:hover h3 {
+  color: var(--accent);
+}
+.excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--muted);
+}
+.emblem {
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+.writer {
+  max-width: 850px;
+  margin: auto;
+}
+.writer summary,
+.study summary {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.writer details,
+.study details {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.dochead {
+  margin-top: 0;
+}
+.dochead h2 {
+  font-size: 26px;
+}
+.doc-title {
+  display: block;
+  width: 100%;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-size: clamp(23px, 3vw, 32px);
+  margin-bottom: 10px;
+}
+.paper {
+  padding: clamp(18px, 3.5vw, 40px);
+}
+.paper > textarea,
+.rich .tiptap {
+  width: 100%;
+  min-height: 32vh;
+  line-height: 1.8;
+  font-size: 16px;
+  padding: 10px 2px;
+  white-space: pre-wrap;
+  resize: vertical;
+}
+.paper > textarea:focus,
+.rich .tiptap:focus,
+.doc-title:focus {
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+}
+.modes,
+.tools {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.modes button,
+.tools button {
+  padding: 8px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.tools {
+  padding-block: 6px;
+  border-block: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.tools button:hover {
+  background: var(--soft);
+}
+.tiptap :is(h1, h2, h3) {
+  font-family: inherit;
+  font-size: 1.35em;
+  font-weight: 650;
+  margin-block: 0.7em;
+  line-height: 1.4;
+}
+.tiptap h1 {
+  font-size: 1.6em;
+}
+.tiptap ul {
+  list-style: disc;
+  padding-left: 24px;
+}
+.tiptap ol {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.tiptap blockquote,
+.tiptap pre {
+  padding: 12px 16px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.tiptap code {
+  padding: 0;
+}
+.tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tiptap table {
+  width: 100%;
+  table-layout: fixed;
+}
+.tiptap th,
+.tiptap td {
+  padding: 7px;
+  border: 1px solid var(--line);
+}
+.tiptap th {
+  background: var(--soft);
+}
+.toc {
+  display: block;
+  text-align: left;
+  padding: 6px 0;
+}
+.journal-options {
+  margin-bottom: 16px;
+}
+.journal-options .fields {
+  margin-top: 0;
+}
+.entry-lock {
+  display: grid;
+  gap: 18px;
+  max-width: 460px;
+  margin: 8vh auto;
+}
+.flashcard {
+  padding: 36px;
+  text-align: center;
+}
+.flashcard small,
+.grades {
+  justify-content: center;
+}
+.flashcard h3 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin: 30px auto;
+}
+.flashcard p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 24px auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.grades {
+  flex-wrap: wrap;
+}
+.grades button {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  min-width: 78px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.grades button:hover {
+  background: var(--soft);
+}
+@media (max-width: 990px) {
+  .diary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .monthgrid button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .mind h2 {
+    font-size: 21px;
+  }
+  .mind .primary {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .mind .filters {
+    gap: 6px;
+  }
+  .mind .filters button {
+    padding: 9px 10px;
+  }
+  .mindfilters {
+    gap: 8px;
+  }
+  .studyhead .emblem {
+    display: none;
+  }
+  .mind .meter progress {
+    width: 50%;
+  }
+  .writer .actions {
+    gap: 12px;
+  }
+  .writer .actions button {
+    font-size: 13px;
+  }
+  .grades {
+    gap: 6px;
+  }
+  .grades button {
+    min-width: 57px;
+    padding: 9px;
+    font-size: 14px;
+  }
+}
+.outline-view p {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+.outline-view summary {
+  font-size: 17px;
+}
