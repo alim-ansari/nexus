@@ -1,3 +1,4 @@
+import { installedWeb } from "./browser";
 import { android } from "./android";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Data, Version } from "../../../packages/schemas/desktop";
@@ -222,7 +223,13 @@ export function Backups({ store }: { store: LocalStore }) {
                   new Blob([await store.archive()]),
                   "NEXUS-" + new Date().toISOString().slice(0, 10) + ".nexus",
                 );
-                report(saved ? "Encrypted backup saved." : "Export cancelled.");
+                report(
+                  saved
+                    ? installedWeb
+                      ? "Download requested. Check your saved file."
+                      : "Encrypted backup saved."
+                    : "Export cancelled.",
+                );
               })
             }
           >
@@ -256,7 +263,7 @@ export function Backups({ store }: { store: LocalStore }) {
         </p>
         {!file ? (
           <form onSubmit={upload}>
-            {android && (
+            {(android || installedWeb) && (
               <>
                 <button
                   type="button"
@@ -294,8 +301,8 @@ export function Backups({ store }: { store: LocalStore }) {
               <input
                 type="file"
                 name="file"
-                required={!android}
-                accept={android ? undefined : ".nexus"}
+                required={!android && !installedWeb}
+                accept={android || installedWeb ? undefined : ".nexus"}
               />
             </label>
             <label>
@@ -592,7 +599,7 @@ export function Backups({ store }: { store: LocalStore }) {
           {message && <p role="status">{message}</p>}
         </fieldset>
       ) : (
-        <Updates store={store} />
+        !installedWeb && <Updates store={store} />
       )}
     </>
   );

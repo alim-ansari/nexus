@@ -1,5 +1,9 @@
 # NEXUS
 
+[Download NEXUS](https://alim-ansari.github.io/nexus/#downloads) · [Explore the demo](https://alim-ansari.github.io/nexus/app/#demo) · [Release files](https://github.com/alim-ansari/nexus/releases/latest) · [Installation guide](docs/releases.md)
+
+The standalone editions use a local profile name and passphrase. No email or account server is required. Encrypted .nexus backups move data between devices. Windows, macOS, Linux and Android have native packages. On iPhone and iPad, install the web app from Safari.
+
 **Android 11+** · [Install the APK, enable biometric unlock and transfer encrypted backups](docs/android.md).
 
 **Linux desktop** · [Install, run the demo, restore a vault and update offline](docs/desktop.md). Build with `pnpm desktop:build`. The standalone executable needs no API, MongoDB or account server. The web edition below is a separate deployment.
@@ -8,7 +12,7 @@ An offline-capable, self-hosted personal workspace for notes, tasks, planning, h
 
 ## Local presentation demo
 
-After installing dependencies, run `pnpm demo` and open [the demo](http://127.0.0.1:5180/). The first run may download MongoDB. This starts a separate, disposable database and loads 400 fictional records dated relative to launch. The normal app remains on localhost:5173. Demo code is outside the application bundle and production images.
+After installing dependencies, run `pnpm demo` and open [the demo](http://127.0.0.1:5180/). The first run may download MongoDB. This starts a separate, disposable database and loads 400 fictional records dated relative to launch. The normal app remains on localhost:5173. The standalone editions include the fictional demo. The separate self-hosted web deployment leaves it out.
 
 The demo supplies its own temporary login and vault credentials to anyone who can open the local server. Use fictional data only. Reload to return after locking. Edits persist across reloads until you stop the server with Ctrl+C. Run `pnpm demo` again for a fresh workspace. Close old demo tabs before restarting. A private browser window keeps the local cache separate. Browser preferences can persist in a regular profile. The demo needs its local server running and skips service worker registration. For a remote audience use screen sharing.
 

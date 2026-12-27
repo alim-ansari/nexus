@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ ${1:-} != --reuse-assets ]]; then pnpm portable:build; fi
+tmp=$(mktemp -d dist/pages-XXXXXX)
+cp -R dist/portable "$tmp/app"
+cp site/{index.html,style.css,platforms.js,dashboard.png} "$tmp/"
+cp apps/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 "$tmp/inter.woff2"
+cp apps/web/node_modules/@fontsource-variable/inter/LICENSE "$tmp/INTER-LICENSE.txt"
+touch "$tmp/.nojekyll"
+if [[ -d dist/pages ]]; then mv dist/pages "$tmp-previous"; fi
+mv "$tmp" dist/pages
+echo "Publish the contents of dist/pages to the root of the gh-pages branch."

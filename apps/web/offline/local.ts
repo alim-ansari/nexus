@@ -1,3 +1,4 @@
+import { installedWeb, browserCommand } from "./browser";
 import { android, mobile } from "./android";
 import {
   rewrap,
@@ -36,6 +37,7 @@ export async function invoke<T>(
 ): Promise<T> {
   try {
     if (android) return await mobile<T>(name, args);
+    if (installedWeb) return browserCommand(name, args) as Promise<T>;
     const ipc = (
       window as Window & {
         __TAURI__?: {
@@ -80,6 +82,16 @@ export async function inspectFile(
   }
 }
 export async function exportBlob(blob: Blob, name: string) {
+  if (installedWeb) {
+    const link = document.createElement("a");
+    link.download = name;
+    link.href = URL.createObjectURL(blob);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    return true;
+  }
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let b = "";
   for (let i = 0; i < bytes.length; i += 8192)
@@ -87,6 +99,7 @@ export async function exportBlob(blob: Blob, name: string) {
   return invoke<boolean>("export_file", { name, data: btoa(b) });
 }
 export function installDownloads() {
+  if (installedWeb) return;
   const click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
     if (this.download && this.href.startsWith("blob:")) {

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fcfbf6" />
+    <meta
+      name="description"
+      content="Download NEXUS, a private, offline workspace for tasks, notes, plans and daily routines. No account required."
+    />
+    <title>NEXUS — Your offline workspace</title>
+    <link rel="icon" href="./app/icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./platforms.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"
+          ><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="currentColor" />
+            <path
+              fill="white"
+              d="M8 38V10h7l18 20V10h7v28h-7L15 18v20ZM20 10h8v9ZM20 29l8 9h-8Z"
+            /></svg
+          >NEXUS</a
+        >
+        <div class="links">
+          <a href="#downloads">Downloads</a><a href="#questions">FAQ</a
+          ><a href="https://github.com/alim-ansari/nexus">GitHub ↗</a>
+        </div>
+        <a class="outline" href="./app/">Open app <span>↗</span></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap split">
+          <div class="intro">
+            <p class="kicker">
+              <span class="status"></span> NEXUS &nbsp; / &nbsp; V1.1.0
+            </p>
+            <h1>Your life,<br /><em>in one place.</em></h1>
+            <p class="lead">
+              Keep your tasks, notes, money and routines together in a private
+              workspace that works offline.
+            </p>
+            <div class="cta">
+              <a class="button" href="#downloads"
+                ><svg
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" /></svg
+                >Get NEXUS</a
+              ><a href="./app/#demo" class="demo">Try the demo <span>→</span></a>
+            </div>
+            <p class="privacy">
+              <svg
+                width="16"
+                height="18"
+                viewBox="0 0 20 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M10 2 2 5v6q0 6 8 9 8-3 8-9V5Z" />
+                <path d="m6 10 3 3 5-5" /></svg
+              >No account required. Your data stays on your device.
+            </p>
+          </div>
+          <figure>
+            <div class="screen">
+              <div class="bar"><i></i><i></i><i></i></div>
+              <img
+                width="1320"
+                height="872"
+                src="dashboard.png"
+                alt="NEXUS dashboard with a daily agenda, tasks and reminders from the fictional demo"
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
+      <section id="downloads" class="wrap block">
+        <p class="kicker">DOWNLOADS</p>
+        <h2>Choose your device.</h2>
+        <p class="sub">
+          Select a platform for the download and installation steps.
+        </p>
+        <div id="platforms" aria-label="Platforms"></div>
+        <section class="panel" aria-live="polite">
+          <div>
+            <h3 id="target">Install the web app</h3>
+            <p id="steps">
+              Open NEXUS in your browser and choose Install app or Add to Home
+              Screen.
+            </p>
+          </div>
+          <div id="actions"><a class="button" href="./app/">Open app ↗</a></div>
+        </section>
+        <p class="small">
+          <a href="https://github.com/alim-ansari/nexus/releases/latest"
+            >All release files and checksums ↗</a
+          >
+          <span>·</span>
+          <a href="https://github.com/alim-ansari/nexus/blob/main/SECURITY.md"
+            >Security and limitations ↗</a
+          >
+        </p>
+      </section>
+      <section id="questions">
+        <div class="wrap block faq">
+          <div>
+            <p class="kicker">FAQ</p>
+            <h2>Good to know.</h2>
+          </div>
+          <div>
+            <details open>
+              <summary>Can I try it without setting up a vault?</summary>
+              <p>
+                Yes. <a href="./app/">Open the app</a> and select Explore demo.
+                It contains 400 fictional records. Lock the workspace to leave
+                the demo and discard changes.
+              </p>
+            </details>
+            <details>
+              <summary>What happens when I go offline?</summary>
+              <p>
+                The native apps work offline. For the web app, open it online
+                first and allow it to finish loading. Your encrypted workspace
+                stays in that browser. Export backups before clearing browser
+                data, uninstalling, or switching devices.
+              </p>
+            </details>
+            <details>
+              <summary>How do I move to a new device?</summary>
+              <p>
+                In Settings, open Backups &amp; restore and export a .nexus
+                file. Transfer it yourself, then restore with the same profile
+                name and the original password or recovery key. There’s no
+                automatic sync. Keep your recovery key separate.
+              </p>
+            </details>
+            <details>
+              <summary>Can I recover a forgotten password?</summary>
+              <p>
+                Use the recovery key you saved during setup. Without either
+                credential, there’s no reset service. NEXUS hasn’t been
+                independently audited. Try the demo and test your backups before
+                storing sensitive information.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <b>NEXUS</b
+      ><a href="https://github.com/alim-ansari/nexus/issues"
+        >Report an issue ↗</a
+      >
+    </footer>
+  </body>
+</html>

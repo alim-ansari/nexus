@@ -6,6 +6,8 @@
   "scripts": {
     "desktop:build": "bash scripts/build-desktop",
     "android:build": "bash scripts/build-android",
+    "portable:build": "pnpm --filter @nexus/web exec vite build --config portable.config.ts",
+    "site:build": "bash scripts/build-site",
     "desktop:sign": "bash scripts/sign-desktop",
     "dev:local": "node scripts/local.mjs",
     "demo": "pnpm --filter @nexus/web build && pnpm --filter @nexus/api exec tsx ../../demo/server.ts",

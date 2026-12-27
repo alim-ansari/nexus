@@ -1,3 +1,4 @@
+import { installedWeb } from "./browser";
 import { android } from "./android";
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -39,8 +40,35 @@ function App() {
   const [biometric, ready] = useState(false);
   const [header, remember] = useState("");
   const [message, report] = useState(sessionStorage.getItem("restored") ?? "");
+  const [availability, status] = useState("Preparing offline access…");
+  useEffect(() => {
+    if (!installedWeb) return;
+    if (!("serviceWorker" in navigator)) {
+      status("Offline access unavailable in this browser.");
+      return;
+    }
+    const timer = setTimeout(
+      () => status("Offline setup incomplete. Reconnect and reload."),
+      60000,
+    );
+    let alive = true;
+    void navigator.serviceWorker.ready.then(({ active }) => {
+      const check = () => {
+        if (alive && active?.state === "activated") {
+          clearTimeout(timer);
+          status("Ready offline · Keep an external backup");
+        }
+      };
+      check();
+      active?.addEventListener("statechange", check);
+    });
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
   const backupError = useBackups(secret ? undefined : store);
-  const update = useUpdates(!!store && !store.demo && !secret);
+  const update = useUpdates(!installedWeb && !!store && !store.demo && !secret);
   function change(next: Mode) {
     select(next);
     toggle(false);
@@ -56,6 +84,12 @@ function App() {
       .then((value) => {
         remember(value ?? "");
         select(value ? "open" : "start");
+        if (installedWeb && location.hash === "#demo") {
+          history.replaceState(null, "", location.pathname);
+          void run(async () =>
+            set((await create("Samira", crypto.randomUUID(), true)).store),
+          );
+        }
       })
       .catch((e) => report(e.message));
   }, []);
@@ -271,7 +305,7 @@ function App() {
                     <input
                       type="file"
                       name="file"
-                      accept={android ? undefined : ".nexus"}
+                      accept={android || installedWeb ? undefined : ".nexus"}
                       required
                     />
                   </label>
@@ -354,7 +388,9 @@ function App() {
         </div>
         <footer className="flex items-center gap-2">
           <ShieldCheck size={16} />
-          Offline workspace · Encrypted on this device
+          {installedWeb
+            ? availability
+            : "Offline workspace · Encrypted on this device"}
         </footer>
       </section>
     </main>

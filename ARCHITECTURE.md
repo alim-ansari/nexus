@@ -1,6 +1,6 @@
 # NEXUS foundation
 
-## Linux desktop
+## Native desktop
 
 The Tauri build embeds a separate Vite entry and shares Workspace and domain schemas. LocalStore persists the authenticated archive as a single SQLCipher row with a conditional generation increment. A process lock serializes access to the profile. Each change carries a revision ID and ancestor IDs. Import compares ancestry and preserves tombstones. Conflicting revisions require an explicit choice. Settings uses native dialogs for encrypted backups and signed updates. See [desktop operations](docs/desktop.md).
 
@@ -8,7 +8,11 @@ The Tauri build embeds a separate Vite entry and shares Workspace and domain sch
 
 The signed APK embeds the offline Vite assets and uses the same LocalStore, archive format and revision logic. A native Android bridge persists authenticated archives in private atomic files and exports through the system document picker. Android Keystore and BiometricPrompt authorize access to a device-specific wrapped credential. The APK omits Internet permission. See [Android operations](docs/android.md).
 
-## Web edition
+## Installable offline web edition
+
+The static build at /app/ uses the offline React entry, Dexie transactions for authenticated snapshots and generation checks, and a scoped service worker for bundled assets. The browser handles download and file selection. The landing page and application assets are published independently of the server deployment.
+
+## Self-hosted web edition
 
 A modular monolith serves a single origin. Caddy terminates TLS and serves a Vite React PWA. Fastify owns accounts and an immutable MongoDB change log. Socket.IO sends invalidations only. Future domains reuse the same sealed payload protocol. Search, analytics and commands belong on the unlocked client.
 
