@@ -5,8 +5,11 @@ const devices = {
     icon: "M3 4h8v8H3z M13 4h8v8h-8z M3 14h8v8H3z M13 14h8v8h-8z",
     title: "Windows · x64",
     steps:
-      "Download the portable EXE for Windows 10 or 11 with WebView2. This build is unsigned. Verify the checksum before opening it.",
-    links: [["Download .exe", "NEXUS-windows-x64.exe"]],
+      "Use Setup to add NEXUS to the Start menu, or download the portable app. Both require Windows 10 or 11 with WebView2. These files are unsigned. Check their hashes before opening.",
+    links: [
+      ["Setup .exe", "NEXUS-windows-x64-setup.exe"],
+      ["Portable .exe", "NEXUS-windows-x64.exe"],
+    ],
   },
   macOS: {
     icon: "M3 4h18v13H3z M2 21h20 M9 14h6",
@@ -68,7 +71,12 @@ function select(name) {
     return;
   }
   document.querySelector("#target").textContent = device.title;
-  document.querySelector("#steps").textContent = device.steps;
+  document.querySelector("#steps").textContent =
+    name === "macOS" && files.length === 1
+      ? "The " +
+        files[0][0] +
+        " build is ready. Unzip and move NEXUS to Applications. This build is ad hoc signed and has no Apple notarization. For other Macs, open the web app."
+      : device.steps;
   actions.replaceChildren();
   for (const [text, file] of files) {
     const a = document.createElement("a");

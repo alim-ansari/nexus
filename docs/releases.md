@@ -4,7 +4,7 @@
 
 | Platform | Package | Installation |
 | --- | --- | --- |
-| Windows x64 | NEXUS-windows-x64.exe | Portable executable. Requires WebView2. No Authenticode signature. |
+| Windows x64 | NEXUS-windows-x64-setup.exe or NEXUS-windows-x64.exe | Per-user installer or portable executable. Requires WebView2. No Authenticode signature. |
 | macOS 14+ | NEXUS-macOS-arm64.zip or NEXUS-macOS-x64.zip | Select Apple silicon or Intel. Unzip and move NEXUS to Applications. Ad hoc signed, without Developer ID or notarization. Use the web app if launch is blocked. |
 | Linux x86-64 | NEXUS-linux-x86_64.tar.gz | [Linux installation guide](desktop.md). |
 | Android 11+ | NEXUS-android.apk | [Android installation guide](android.md). |
@@ -18,7 +18,7 @@ For Linux in-app updates use the signed .nexus-update file or configure the opti
 ## Maintainer workflow
 
 1. Check the version in desktop/Cargo.toml, desktop/Cargo.lock, android/AndroidManifest.xml and the website. Bump Android versionCode for each new APK. Use the original private signing keys to maintain upgrade compatibility.
-2. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` and `pnpm e2e`. Use [desktop](desktop.md) and [Android](android.md) for local builds. Run the Desktop builds workflow on the release commit for the other native packages. Download the resulting artifacts and check their architecture and integrity.
+2. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` and `pnpm e2e`. Use [desktop](desktop.md) and [Android](android.md) for local builds. Run the Desktop builds workflow on the release commit for the other native packages. Download the resulting artifacts and check their architecture and integrity. Put the Windows executable in the versioned release directory and run `makensis scripts/windows.nsi` with NSIS 3 to build the per-user installer. Check the version and paths in the NSIS script when bumping releases.
 3. Run `scripts/build-site`. The landing page and app are generated in dist/pages. Serve this directory locally, then run `node scripts/test-portable.mjs http://localhost:PORT/app/` using the local port. Zip the contents of dist/portable for independent hosting.
 4. Collect the native downloads, linux.json, signed Linux update and web ZIP in dist/releases/vVERSION. Compute SHA256SUMS in that folder. Publish only the reviewed files to the matching GitHub Release. Verify the public downloads against their hashes.
 5. After validating release links, run `scripts/publish-site` with Git push access. GitHub Pages serves the gh-pages branch root. The publish script commits only dist/pages in a separate Git index. Verify the public page, demo and offline installation again.
