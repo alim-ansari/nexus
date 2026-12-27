@@ -1,0 +1,448 @@
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #113e37;
+  --pine: #096859;
+  --line: #d6dfd9;
+  --paper: #fcfbf6;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  scroll-behavior: smooth;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+a:hover,
+summary:hover {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.wrap {
+  width: min(1180px, 89%);
+  margin: auto;
+}
+nav,
+.links,
+.brand,
+.outline,
+.button,
+.cta,
+.privacy,
+.panel,
+footer,
+.demo {
+  display: flex;
+  align-items: center;
+}
+nav,
+footer,
+.panel {
+  justify-content: space-between;
+}
+nav {
+  height: 84px;
+  font-weight: 540;
+  font-size: 0.9rem;
+}
+.brand {
+  letter-spacing: 0.17em;
+  gap: 11px;
+  font-size: 1.22rem;
+  font-weight: 770;
+  color: var(--pine);
+}
+.links {
+  gap: 40px;
+}
+.outline,
+.button {
+  gap: 11px;
+  justify-content: center;
+  border-radius: 11px;
+  border: 1px solid #94ada7;
+  padding: 11px 19px;
+  font-weight: 600;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 1px solid #173e3511;
+  background: #f6f6ec;
+}
+.hero:before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      #f7f7ee 8%,
+      #f7f7ee 30%,
+      #f7f7eedd 39%,
+      #f7f7ee00 72%
+    ),
+    url("./app/valley.webp") right 46% / 74% auto no-repeat;
+}
+.split {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  padding-block: clamp(60px, 6.2vw, 108px);
+}
+.kicker {
+  font-size: 0.74rem;
+  letter-spacing: 0.17em;
+  font-weight: 700;
+  color: var(--pine);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #218975;
+  box-shadow: 0 0 0 4px #21897519;
+  margin-left: 3px;
+}
+h1,
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.99;
+}
+h1 {
+  font-size: clamp(65px, 6.8vw, 102px);
+  margin: 26px 0;
+}
+em {
+  color: var(--pine);
+}
+.lead {
+  font-size: clamp(1.06rem, 1.37vw, 1.25rem);
+  max-width: 24em;
+  line-height: 1.6;
+  color: #3b5751;
+  padding-right: 26px;
+}
+.cta {
+  gap: 28px;
+  margin: 31px 0 21px;
+}
+.demo {
+  gap: 10px;
+  font-weight: 600;
+}
+.demo span {
+  font-size: 1.4em;
+}
+.button {
+  background: var(--pine);
+  color: white;
+  border-color: transparent;
+  padding: 15px 24px;
+  box-shadow: 0 3px 7px #0a433620;
+}
+.button:hover {
+  background: #064a40;
+  color: white;
+  text-decoration: none;
+}
+.privacy {
+  gap: 8px;
+  color: #41605a;
+  font-size: 0.81rem;
+}
+.privacy svg {
+  flex-shrink: 0;
+}
+figure {
+  width: 109%;
+  padding-left: 9px;
+}
+.screen {
+  overflow: hidden;
+  border: 1px solid #fff9;
+  border-radius: 16px;
+  background: #fafbf8;
+  box-shadow:
+    0 26px 60px #062f3044,
+    0 2px 6px #062f3022;
+}
+.bar {
+  background: #f1f3ef;
+  display: flex;
+  gap: 6px;
+  padding: 11px 15px;
+  border-bottom: 1px solid #e4e9e5;
+}
+.bar i {
+  width: 8px;
+  height: 8px;
+  background: #b2c6bf;
+  border-radius: 50%;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.block {
+  padding-block: 80px;
+}
+h2 {
+  font-size: clamp(42px, 4.6vw, 68px);
+  margin: 14px 0 19px;
+}
+.sub,
+.panel p,
+details p {
+  color: #52635f;
+}
+#platforms {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin: 36px 0 16px;
+}
+#platforms button {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 23px 6px;
+  border-radius: 14px;
+  font-size: 0.96rem;
+  font-weight: 580;
+}
+#platforms svg {
+  width: 32px;
+  height: 32px;
+}
+#platforms button[aria-pressed="true"],
+#platforms button:hover {
+  background: #e5f2ec;
+  border-color: var(--pine);
+  color: #085d50;
+}
+.panel {
+  background: #eef2ec;
+  padding: 32px;
+  gap: 30px;
+  border-radius: 16px;
+}
+.panel p {
+  max-width: 660px;
+  margin-top: 6px;
+}
+.panel h3 {
+  font-size: 1.34rem;
+  font-weight: 610;
+  letter-spacing: -0.03em;
+}
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 10px;
+  flex-shrink: 0;
+  max-width: 43%;
+}
+.small {
+  margin-top: 20px;
+  font-size: 0.85rem;
+  color: #47625d;
+}
+.small span {
+  margin-inline: 8px;
+}
+#questions {
+  background: #edf2ec;
+}
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 30px;
+}
+details {
+  border-bottom: 1px solid #cad8d2;
+}
+summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  cursor: pointer;
+  font-size: 1.07rem;
+  font-weight: 570;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "+";
+}
+details[open] summary:after {
+  content: "−";
+}
+details p {
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+details a {
+  text-decoration: underline;
+}
+footer {
+  padding-block: 32px;
+  font-size: 0.9rem;
+}
+footer b {
+  letter-spacing: 0.16em;
+}
+@media (max-width: 970px) {
+  .split {
+    grid-template-columns: 51% 49%;
+  }
+  figure {
+    width: 125%;
+  }
+  .privacy {
+    font-size: 0.73rem;
+  }
+  #platforms {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    height: 70px;
+  }
+  .links {
+    display: none;
+  }
+  .brand {
+    font-size: 1.02rem;
+  }
+  .outline {
+    padding: 8px 14px;
+  }
+  .hero:before {
+    background:
+      linear-gradient(#f7f7ee 0%, #f7f7ee 53%, #f7f7ee00 80%),
+      url("./app/valley.webp") center bottom 30% / cover;
+  }
+  .split {
+    display: block;
+    padding: 44px 0;
+  }
+  .intro {
+    max-width: 490px;
+  }
+  h1 {
+    font-size: clamp(56px, 13.8vw, 82px);
+    margin: 18px 0;
+  }
+  .lead {
+    font-size: 1rem;
+    padding-right: 0;
+  }
+  .cta {
+    margin: 24px 0 15px;
+    gap: 19px;
+    font-size: 0.88rem;
+  }
+  .privacy {
+    font-size: 0.73rem;
+  }
+  .button {
+    padding: 12px 16px;
+  }
+  figure {
+    width: 100%;
+    padding: 0;
+    margin-top: 32px;
+  }
+  .screen {
+    border-radius: 10px;
+  }
+  .bar {
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .bar i {
+    width: 5px;
+    height: 5px;
+  }
+  .block {
+    padding-block: 52px;
+  }
+  .faq {
+    display: block;
+  }
+  .panel {
+    display: block;
+    padding: 22px;
+  }
+  #actions {
+    margin-top: 20px;
+    justify-content: start;
+    max-width: 100%;
+  }
+  #platforms {
+    gap: 8px;
+    margin-top: 23px;
+  }
+  #platforms button {
+    font-size: 0.84rem;
+    padding: 15px 0;
+    gap: 9px;
+  }
+  #platforms svg {
+    height: 26px;
+    width: 26px;
+  }
+  .small {
+    display: grid;
+    gap: 5px;
+  }
+  .small span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
