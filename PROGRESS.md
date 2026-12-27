@@ -2,6 +2,12 @@
 
 The local implementation has reached Phase 11, the final roadmap phase. The remaining work is release validation and gaps against the detailed brief. Use test data until independent review.
 
+## Public release · 1.1.0
+
+Published the [source](https://github.com/alim-ansari/nexus), [downloads](https://github.com/alim-ansari/nexus/releases/tag/v1.1.0) and [platform landing page](https://alim-ansari.github.io/nexus/). Release files are collected locally in dist/releases/v1.1.0. The release includes a Windows x64 installer and portable executable, Mac app bundles for Apple silicon and Intel, Linux x86-64, a signed Android APK and a static installable offline web edition for Safari and other browsers. See [release operations](docs/releases.md). The main branch includes a Windows Tauri lockfile correction and NSIS recipe added after the original tag.
+
+Verified all ten published asset hashes, the Windows installer's embedded binary, both Mac architectures and bundle metadata, desktop runner tests, Linux Rust tests, 40 unit tests and 10 Chromium scenarios. Tested live Chromium offline setup, unlock, snapshots, encrypted export and demo, plus vault creation and reopening in Linux WebKit. No Windows or macOS GUI test on physical devices, native iOS package, Authenticode signing, Apple notarization or independent audit. Private signing keys, credentials, development profiles and local tools remain outside Git.
+
 ## Offline 1.1.0 · Linux and Android
 
 Standalone profiles now use a chosen name, a password or passphrase, and a recovery key. Everyday unlock needs no name. Legacy vaults open with their prior credentials. The web account system is unchanged. Android 11+ adds opt-in strong biometric unlock using Android Keystore. See [Android setup](docs/android.md).
