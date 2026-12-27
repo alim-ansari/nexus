@@ -1,6 +1,12 @@
 name: Desktop builds
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Select a platform or build all desktop packages
+        type: choice
+        options: [all, windows-x64, macOS-arm64, macOS-x64]
+        default: all
 permissions:
   contents: read
 jobs:
@@ -8,14 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: windows-2022
-            label: windows-x64
-          - runner: macos-15
-            label: macOS-arm64
-          - runner: macos-15-intel
-            label: macOS-x64
-    runs-on: ${{ matrix.runner }}
+        label: ${{ fromJSON(inputs.platform == 'all' && '["windows-x64","macOS-arm64","macOS-x64"]' || format('["{0}"]', inputs.platform)) }}
+    runs-on: ${{ matrix.label == 'windows-x64' && 'windows-2022' || matrix.label == 'macOS-arm64' && 'macos-26' || 'macos-15-intel' }}
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
