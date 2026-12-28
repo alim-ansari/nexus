@@ -62,18 +62,18 @@ In Settings download an encrypted snapshot of current local items, including arc
 
 ### Productivity
 
-- Home shows current tasks, reminders, inbox items and recent notes. Use the sliders button to change widget visibility and order on this browser.
+- Home shows open tasks, this week’s schedule, reminders, inbox items and recent notes. Pick a day to preview its events and select the schedule heading to open that day in Plan. Use **Customize dashboard** (sliders) to choose widgets and their order. If you already customized Home, turn on **Schedule** there.
 - Press Ctrl/Cmd + Enter for quick capture. Check suggested English dates, destination and local reminder time before saving. Open an inbox item and use Save as to file it without copying it.
-- Press Ctrl/Cmd + K to search across the unlocked workspace, including archived items. Combine words, #tags and exact due dates in YYYY-MM-DD format. Filter by record type. Press Enter for the first result or Tab through results. Escape closes the dialog.
-- Set a task priority and calendar due date. Completing a repeating task advances one occurrence on the same record. Daily, weekly and monthly schedules follow local calendar time on the completing device. Short months clamp the date to their last day. Past occurrences remain due until completed or rescheduled.
-- In the task editor you can add up to eight additional reminder times. Unlock to review missed reminders, snooze by ten minutes or dismiss. Optional browser alerts require permission in Settings and an active unlocked app. Background throttling can delay alerts. Closed or locked apps cannot schedule reliable notifications. Completed and archived items are excluded.
+- Press Ctrl/Cmd + K to search across the unlocked workspace, including archived items. Combine words, #tags and exact due dates in YYYY-MM-DD format. Use **Search in** to filter by record type and **Modified on** to narrow by date. Press Enter for the first result or Tab through results. Escape closes the dialog.
+- Set a task priority and calendar due date. Expand **Project, estimate & repeat** to link work or set a schedule. Completing a repeating task advances one occurrence on the same record. Daily, weekly and monthly schedules follow local calendar time on the completing device. Short months clamp the date to their last day. Past occurrences remain due until completed or rescheduled.
+- In the task editor, expand **Reminders & tags** to add up to eight additional reminder times. Unlock to review missed reminders, snooze by ten minutes or dismiss. Optional browser alerts require permission in Settings and an active unlocked app. Background throttling can delay alerts. Closed or locked apps cannot schedule reliable notifications. Completed and archived items are excluded.
 - Undo the most recent edit, completion or deletion before navigating away. Review conflicts from the workspace banner. Inactivity locking discards unsaved edits.
 
 ### Planning
 
-Open **Plan** in the sidebar or the phone menu.
+Open **Plan** in the sidebar or the phone menu. Swipe horizontally across the section tabs on narrow screens.
 
-- In Planner, choose a day and available hours. A task's Block action proposes the first open interval that fits its estimate. Save the proposal to reserve time. Reuse a block to copy its duration and details onto another day. Longer horizons group open tasks, project deadlines and goals. Lifetime includes undated plans.
+- In Planner, choose a day and expand **Planning hours** to set availability or reuse a time block. A task's Block action proposes the first open interval that fits its estimate. Save the proposal to reserve time. Reuse a block to copy its duration and details onto another day. Longer horizons group open tasks, project deadlines and goals. Lifetime includes undated plans.
 - Calendar has month, week, day, year and agenda views. Select a range to create an event. Enter a calendar name and a time zone for timed events. Drag a single event to move it. Daily, weekly and monthly series require an end date. Editing a series changes all occurrences. Event reminders are single alerts in device time.
 - Calendar import accepts up to 500 individual VEVENT entries in a file under 2 MB. Each import creates copies. Expand recurring series before importing. Export requires the vault passphrase and produces **unencrypted** ICS for events in the visible range and selected calendar. It expands repeats. Transfer does not include reminders or task relationships.
 - In Goals, set a target and update your progress. Link projects or habits to that goal. Add project tasks and check off milestones. Use the template action to copy a project outline. Archiving a parent leaves linked records intact.
@@ -91,7 +91,7 @@ Open **Plan** in the sidebar or the phone menu.
 
 ### Databases and navigation
 
-- Open **Databases** and choose a blank database, Inventory or Tracker. Templates define fields without adding records. Pick an icon, add fields and optionally pin the database as a sidebar section. An existing field keeps its type. Retire and restore fields in **Edit database**. Retired values and archived databases remain in the encrypted workspace.
+- Open **Databases** and choose a blank database, Inventory or Tracker. Templates define fields without adding records. Pick an icon, expand a field to edit its options, add fields and optionally pin the database to the sidebar. An existing field keeps its type. Retire and restore fields in **Edit database**. Retired values and archived databases remain in the encrypted workspace.
 - Use **New record** to enter values. Enable **Save as record template** to reuse the values under a new title. Relationship fields link to one record each. Open a record to see incoming links. An unavailable target may be archived, deleted, in conflict or awaiting sync.
 - Choose Table, List, Gallery, Kanban, Calendar, Timeline or Chart. In **View settings**, choose filters, sort order, date, visible fields, measure and calculation. Change the name before **Save as new view**, or use **Update view**. **Make default** puts the view first. Temporary choices can be lost when leaving. For editable Kanban lanes group by Status or Single select. Chart bars show absolute magnitude and labels retain the sign.
 - Formulas accept decimal literals, numeric inputs in square brackets, parentheses and the four arithmetic operators. Try `[Quantity] * [Price]`. The input names must match exactly. No functions or references to other formulas. Missing values and division by zero display `#ERROR`. Numeric summaries skip errors and blanks. Count counts records. Durations use whole minutes, ratings range from 0 to 5 and progress from 0 to 100. Currency fields accept two fractional digits. Arithmetic uses 40 significant digits without currency conversion.
@@ -126,22 +126,32 @@ Open **Body**, **Career**, **Deen** or **Life** and choose a tracker. Save its d
 
 ### Assistant and automation
 
-Open Assistant with Ctrl or Cmd + Shift + A. Try one command per line.
+Open **Assistant** with Ctrl or Cmd + Shift + A. Select **Start dictation** or type an English request. Dictation shows an editable transcript and previews the result. For typed text, select **Preview or search** or press Ctrl or Cmd + Enter. You can add commands on separate lines. Dictating with text already in the box adds another line.
 
-```text
-Task: Review tomorrow
-Note: Storage bins
-I completed 30 push-ups.
-```
+| Intent | Example |
+| --- | --- |
+| Create a task | Add a task to buy milk tomorrow |
+| Check the list | What tasks do I have tomorrow? |
+| Move it | Move buy milk to Friday at five PM |
+| Finish it | Mark buy milk as done |
+| Delete it | Delete the task buy milk |
+| Create a note | Take a note called Packing saying Bring shoes |
+| Read it | Read my note Packing |
+| Edit it | Update my note Packing to say Bring boots |
+| Append text | Add socks to my note Packing |
+| Rename it | Rename note Packing to Travel |
+| Delete it | Delete my note Travel |
 
-Review each proposed action before confirming. Commands use English parsing. Use Wealth to correct postings. For optional text generation import one trusted, compatible GGUF under 2 GB in Assistant. The browser stores the file outside the encrypted vault, shared by accounts on this origin. Remove it separately. The first run needs the locally hosted WebAssembly binary. Inference may exceed mobile memory. Only entered text goes to the model. Its output cannot execute commands. Voice needs a locally installed language pack and compatible browser support. Review the transcript before use.
+Use the full title each time. Existing items need one active match. Resolve conflicts or choose among duplicates in the editor. Check the names, dates, reminder times and amounts before selecting **Apply changes** and confirming. A blocked preview saves nothing. Undo is available immediately after a nonfinancial change. Use Wealth for corrections to postings. **Command examples** includes search, journaling, habit logs, expenses and workouts. Commands cover specific English patterns. Unrecognized wording can yield a search or a request to rephrase.
+
+No generative model or paid API is required. Speech depends on an on-device English recognizer. **Enable dictation** lets a compatible browser download its own offline speech pack. Android builds from this source use the system’s on-device recognizer on supported Android 12+ devices. When unavailable, type or use an offline keyboard. The app never switches to cloud recognition. Existing model storage from older versions can be removed under **Settings → Device, storage and data export**. This removes the shared model on this device for all accounts.
 
 Preview a rule and explicitly enable it on the device that should run it. Keep the workspace unlocked and close editors. Rules run locally, with a limit of ten actions per minute. Check the activity history after execution. Restored rules start paused. **Insights** compares date ranges and links to relevant records. Home shows a daily briefing. Totals depend on saved records and sync status.
 
 ### Device and account controls
 
 - Search with Ctrl or Cmd + K. Use date filters or save recurring queries. Recent and saved searches stay encrypted on this device.
-- Settings includes appearance, inactivity lock, storage usage and account controls. Keep title previews off for generic alerts. Quiet hours use device time. Equal start and end disable quiet hours. Browser permissions and the operating system control delivery. Review missed reminders inside the app.
+- In **Settings → Device, storage and data export**, choose the accent, text size, density and lock timeout. Use the theme button in the header to cycle between system, dark and light modes. Keep title previews off for generic alerts. Quiet hours use device time. Equal start and end disable quiet hours. Browser permissions and the operating system control delivery. Review missed reminders inside the app.
 - Under **Sessions and account security**, list or revoke devices, change email, change the vault passphrase or set up six-digit authenticator codes. Save an independent authenticator backup before enabling codes. Wait for a fresh code after each successful use. Vault recovery cannot bypass sign-in.
 - Download a fresh encrypted snapshot after changing the vault passphrase. Older snapshots still need their original credentials. After syncing, sign in again on other devices to refresh cached vault details. Plaintext JSON is for inspection and portability. Use the encrypted snapshot for restore.
 

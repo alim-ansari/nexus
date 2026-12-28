@@ -1,3 +1,4 @@
+import { KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { rewrap } from "../../../packages/crypto";
 import { account, devices, type Account } from "../../../packages/schemas";
@@ -87,7 +88,10 @@ export function Security({
   }
   return (
     <details className="box db mt-5">
-      <summary>Sessions and account security</summary>
+      <summary>
+        <KeyRound size={18} />
+        Sessions and account security
+      </summary>
       <fieldset disabled={saving}>
         <p>
           Revocation stops future sync. A device with cached encrypted data can

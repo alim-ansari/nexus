@@ -1,3 +1,4 @@
+import { HardDrive } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import type { Store } from "./store";
 import type { Vault } from "../../../packages/schemas";
@@ -79,7 +80,10 @@ export function Backup({
   }
   return (
     <section className="box mt-5">
-      <h3>Encrypted workspace backup</h3>
+      <h3>
+        <HardDrive size={18} />
+        Encrypted workspace backup
+      </h3>
       <p className="my-4">
         Includes all current items on this device. Keep the original vault
         passphrase or recovery key to restore them.

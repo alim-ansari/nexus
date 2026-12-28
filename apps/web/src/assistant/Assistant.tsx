@@ -3,9 +3,16 @@ import type { Currency } from "../../../../packages/schemas/finance";
 import type { LinkedItem } from "../../../../packages/schemas";
 import type { PendingChange, Entry } from "../store";
 import { active } from "../planning/engine";
-import { review, activity, type Review } from "./commands";
-import { Voice } from "./Voice";
-import { Local } from "./Local";
+import { review, sameProposal, activity, type Review } from "./commands";
+import { Voice, Playback } from "./Voice";
+import {
+  ArrowUpRight,
+  ListChecks,
+  NotebookPen,
+  CalendarClock,
+  Search,
+} from "lucide-react";
+import "./styles.css";
 export type Execute = (
   changes: PendingChange[],
   log: LinkedItem,
@@ -26,8 +33,9 @@ export default function Assistant({
   seed: string;
 }) {
   const [text, set] = useState(seed);
+  const [listening, listen] = useState(false);
   const [account, select] = useState("");
-  const [plan, show] = useState<Review>();
+  const [plan, show] = useState<Review & { at: Date }>();
   const [result, report] = useState("");
   const [undo, remember] = useState<PendingChange[]>();
   const locked = useRef(false);
@@ -42,23 +50,59 @@ export default function Assistant({
     report("");
     remember(undefined);
   }
-  function preview() {
+  function proposal(value: string, at: Date) {
+    return review(
+      value,
+      items,
+      currency,
+      account || (accounts.length === 1 ? accounts[0].local.id : ""),
+      at,
+    );
+  }
+  function preview(value = text) {
     reset();
     try {
-      show(
-        review(
-          text,
-          items,
-          currency,
-          account || (accounts.length === 1 ? accounts[0].local.id : ""),
-        ),
-      );
+      const at = new Date();
+      show({ ...proposal(value, at), at });
     } catch (err) {
       report((err as Error).message);
     }
   }
   async function commit(changes: PendingChange[], reverse = false) {
-    if (locked.current || !changes.length) return;
+    if (
+      busy ||
+      listening ||
+      (!reverse && plan?.blocked) ||
+      locked.current ||
+      !changes.length
+    )
+      return;
+    if (!reverse) {
+      try {
+        if (
+          !plan ||
+          !sameProposal(plan, proposal(text, plan.at)) ||
+          plan.at.toDateString() !== new Date().toDateString() ||
+          changes.some(
+            (c) =>
+              c.value?.kind === "task" &&
+              c.value.remindAt &&
+              c.value.remindAt > +plan.at &&
+              c.value.remindAt <= Date.now(),
+          )
+        ) {
+          reset();
+          report(
+            "The time or matching records changed. Preview your request again.",
+          );
+          return;
+        }
+      } catch {
+        reset();
+        report("Couldn’t verify the current records. Preview again.");
+        return;
+      }
+    }
     const summary = reverse
       ? "Undo previous changes"
       : plan!.messages.join("\n");
@@ -90,7 +134,7 @@ export default function Assistant({
         (reverse ? "Undone" : "Saved locally") +
           " · " +
           results.length +
-          " records\n" +
+          (results.length === 1 ? " record\n" : " records\n") +
           summary,
       );
       set("");
@@ -101,29 +145,46 @@ export default function Assistant({
       locked.current = false;
     }
   }
+  const history = active(items, "activity")
+    .filter((e) => e.value.origin === "Assistant")
+    .sort((a, b) => b.value.updated - a.value.updated)
+    .slice(0, 30);
+  const response = result || plan?.messages.join(". ");
+  function edit(value: string) {
+    reset();
+    set(value);
+  }
   return (
-    <div className="db">
+    <div className="db assistant">
       <h2>Assistant</h2>
-      <p className="sub">On-device commands and search</p>
-      <fieldset className="box" disabled={busy}>
-        <label>
+      <p className="sub">
+        Ask in English. Check the preview before saving any changes.
+      </p>
+      <fieldset className="box command-box" disabled={busy}>
+        <label className="sr-only" htmlFor="command">
           Message
-          <textarea
-            dir="auto"
-            rows={4}
-            maxLength={4000}
-            placeholder={"Task: collect package tomorrow\nNote: bring receipts"}
-            value={text}
-            onChange={(e) => {
-              reset();
-              set(e.target.value);
-            }}
-          />
         </label>
-        {accounts.length > 0 && (
+        <textarea
+          id="command"
+          dir="auto"
+          rows={3}
+          maxLength={4000}
+          placeholder="Try “Remind me to call Sam tomorrow at 5 PM”"
+          value={text}
+          disabled={listening}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && text.trim()) {
+              e.preventDefault();
+              preview();
+            }
+          }}
+          onChange={(e) => edit(e.target.value)}
+        />
+        {accounts.length > 0 && /\b(?:spent|expense)\b/i.test(text) && (
           <label>
             Expense account · {currency}
             <select
+              disabled={listening}
               value={
                 account || (accounts.length === 1 ? accounts[0].local.id : "")
               }
@@ -141,106 +202,150 @@ export default function Assistant({
             </select>
           </label>
         )}
-        <button className="primary" disabled={!text.trim()} onClick={preview}>
-          Preview or search
-        </button>
-        <details>
-          <summary>Command examples</summary>
-          <p>
-            Separate commands with a new line. Use exact names for existing
-            items.
-          </p>
-          {[
-            "Remind me to call tomorrow at 5 PM",
-            "I spent ₹200 on food, completed my workout and remind me to study Arabic tomorrow at 8 PM",
-            "I completed 30 push-ups",
-            "Complete task: title",
-            "Move unfinished tasks to next Monday",
-            "Delete note: title",
-            "Log habit: title",
-            "Journal: today’s reflection",
-            "What tasks do I have tomorrow?",
-            "Read my latest journal entry",
-            "Plan my day",
-            "Summarise my last seven days",
-            "Search groceries",
-          ].map((x) => (
-            <div key={x}>
+        <div className="command-tools">
+          <Voice
+            append={!!text.trim()}
+            listening={listening}
+            onListening={listen}
+            onText={(value) => {
+              const next = text.trim() ? text.trim() + "\n" + value : value;
+              set(next);
+              preview(next);
+            }}
+          />
+          {!listening && (
+            <div className="command-actions">
+              {text && <button onClick={() => edit("")}>Clear</button>}
               <button
-                className="db-link"
-                onClick={() => {
-                  reset();
-                  set(x);
-                }}
-              >
-                {x}
-              </button>
-            </div>
-          ))}
-        </details>
-        <Voice
-          append={(s) => {
-            reset();
-            set((old) => (old + " " + s).trim());
-          }}
-          response={result || plan?.messages.join(". ") || ""}
-        />
-        <Local text={text} />
-      </fieldset>
-      {plan && (
-        <div className="box mt-3">
-          <h3>{plan.changes.length ? "Review changes" : "From your vault"}</h3>
-          {plan.messages.map((m, i) => (
-            <p key={i}>{m}</p>
-          ))}
-          {plan.sources.map((e) => (
-            <div key={e.local.id}>
-              <button className="db-link" onClick={() => open(e)}>
-                {e.value?.title}
-              </button>
-            </div>
-          ))}
-          {plan.blocked ? (
-            <p role="alert">
-              Resolve the issues above and preview again. Nothing was saved.
-            </p>
-          ) : (
-            plan.changes.length > 0 && (
-              <button
-                disabled={busy}
                 className="primary"
-                onClick={() => commit(plan.changes)}
+                disabled={!text.trim()}
+                onClick={() => preview()}
               >
-                Apply changes
+                Preview or search
               </button>
-            )
+            </div>
           )}
         </div>
+      </fieldset>
+      {!listening && response && (
+        <section className="box mt-3 reply" aria-live="polite">
+          {plan && (
+            <>
+              <h3>
+                {plan.blocked
+                  ? "Check your request"
+                  : plan.changes.length
+                    ? "Review changes"
+                    : "From your vault"}
+              </h3>
+              {plan.messages.map((m, i) => (
+                <p key={i}>{m}</p>
+              ))}
+              {plan.sources.map((e) => (
+                <div key={e.local.id}>
+                  <button className="db-link" onClick={() => open(e)}>
+                    {e.value?.title}
+                    <ArrowUpRight size={16} />
+                  </button>
+                </div>
+              ))}
+              {plan.blocked ? (
+                <p role="alert">
+                  Nothing was saved. Edit your request and preview again.
+                </p>
+              ) : (
+                plan.changes.length > 0 && (
+                  <button
+                    disabled={busy}
+                    className="primary"
+                    onClick={() => commit(plan.changes)}
+                  >
+                    Apply changes
+                  </button>
+                )
+              )}
+            </>
+          )}
+          {result && <p role="status">{result}</p>}
+          {undo && (
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => commit(undo, true)}
+            >
+              Undo assistant changes
+            </button>
+          )}
+          <Playback response={response} />
+        </section>
       )}
-      {result && (
-        <p role="status" className="whitespace-pre-wrap">
-          {result}
-        </p>
-      )}
-      {undo && (
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={() => commit(undo, true)}
-        >
-          Undo assistant changes
-        </button>
-      )}
-      <h3 className="mt-5">Activity</h3>
-      {active(items, "activity")
-        .filter((e) => e.value.origin === "Assistant")
-        .slice(0, 30)
-        .map((e) => (
-          <details key={e.local.id}>
-            <summary>{e.value.title}</summary>
-            <p className="whitespace-pre-wrap">{e.value.body}</p>
+      {!listening && (
+        <fieldset disabled={busy} className="suggestions">
+          {!text && (
+            <div className="command-grid">
+              {(
+                [
+                  [ListChecks, "Add a task to buy milk tomorrow"],
+                  [CalendarClock, "What tasks do I have today?"],
+                  [
+                    NotebookPen,
+                    "Take a note called Packing saying Bring shoes",
+                  ],
+                  [Search, "Show my notes about travel"],
+                ] as const
+              ).map(([Icon, x]) => (
+                <button key={x} onClick={() => edit(x)}>
+                  <Icon size={18} />
+                  {x}
+                </button>
+              ))}
+            </div>
+          )}
+          <details>
+            <summary>Command examples</summary>
+            <p className="help">
+              Use the full title for existing items. Put separate requests on
+              new lines. Selecting an example replaces your message.
+            </p>
+            {[
+              "Move buy milk to Friday at five PM",
+              "Mark buy milk as done",
+              "Rename task buy milk to buy bread",
+              "Delete the task buy milk",
+              "Read my note Packing",
+              "Update my note Packing to say Bring boots",
+              "Add socks to my note Packing",
+              "Delete my note Packing",
+              "Move unfinished tasks to next Monday",
+              "I spent 200 on food, completed my workout and remind me to study tomorrow at 8 PM",
+              "I completed 30 push-ups",
+              "Log habit: title",
+              "Journal: today’s reflection",
+              "Read my latest journal entry",
+              "Plan my day",
+              "Summarise my last seven days",
+              "Search groceries",
+            ].map((x) => (
+              <div key={x}>
+                <button className="db-link" onClick={() => edit(x)}>
+                  {x}
+                </button>
+              </div>
+            ))}
           </details>
-        ))}
+        </fieldset>
+      )}
+      {history.length > 0 && (
+        <>
+          <h3 className="mt-5">Activity</h3>
+          {history.map((e) => (
+            <details key={e.local.id}>
+              <summary>{e.value.title}</summary>
+              <p className="whitespace-pre-wrap">{e.value.body}</p>
+            </details>
+          ))}
+        </>
+      )}
     </div>
   );
 }

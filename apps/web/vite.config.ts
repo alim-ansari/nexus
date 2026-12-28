@@ -49,23 +49,13 @@ export default defineConfig({
       registerType: "autoUpdate",
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,png,webp}"],
-        runtimeCaching: [
-          {
-            urlPattern: /\/assets\/wllama-[^/]+\.wasm$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "model-engine",
-              expiration: { maxEntries: 1 },
-            },
-          },
-        ],
         navigateFallbackDenylist: [/^\/api/, /^\/socket.io/],
       },
       manifest: {
         name: "NEXUS Private Workspace",
         short_name: "NEXUS",
-        theme_color: "#155e50",
-        background_color: "#fafaf7",
+        theme_color: "#5246d7",
+        background_color: "#f7f8fc",
         display: "standalone",
         icons: [192, 512].map((n) => ({
           src: "/icon-" + n + ".png",

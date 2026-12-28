@@ -180,26 +180,32 @@ export function Fields({ value: v, items }: { value: Item; items: Entry[] }) {
             Deadline
             <input type="date" name="due" defaultValue={v.due ?? ""} />
           </label>
-          <label className="full">
-            Milestones · one per line, prefix finished ones with [x]
-            <textarea
-              name="milestones"
-              defaultValue={v.milestones
-                .map((m) => (m.done ? "[x] " : "") + m.name)
-                .join("\n")}
-            />
-          </label>
+          <details className="full">
+            <summary>
+              {v.kind === "project" ? "Milestones & resources" : "Milestones"} (
+              {v.milestones.length})
+            </summary>
+            <label className="full">
+              Milestones · one per line, prefix finished ones with [x]
+              <textarea
+                name="milestones"
+                defaultValue={v.milestones
+                  .map((m) => (m.done ? "[x] " : "") + m.name)
+                  .join("\n")}
+              />
+            </label>
+            {v.kind === "project" && (
+              <label className="full">
+                Resources
+                <textarea
+                  name="resources"
+                  maxLength={4000}
+                  defaultValue={v.resources}
+                />
+              </label>
+            )}
+          </details>
         </>
-      )}
-      {v.kind === "project" && (
-        <label className="full">
-          Resources
-          <textarea
-            name="resources"
-            maxLength={4000}
-            defaultValue={v.resources}
-          />
-        </label>
       )}
       {(v.kind === "goal" || v.kind === "habit") && (
         <>

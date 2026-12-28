@@ -3,25 +3,68 @@ export const activityFields = {
   origin: z.enum(["Assistant", "Automation"]),
   targets: z.array(z.uuid()).max(50),
 };
-export const intent = z.strictObject({
-  action: z.enum([
-    "task.create",
-    "note.create",
-    "journal.create",
-    "finance.expense",
-    "body.workout",
-    "task.complete",
-    "task.move",
-    "task.delete",
-    "habit.log",
-    "note.delete",
-  ]),
-  title: z.string().trim().min(1).max(160),
-  date: z.iso.date().optional(),
-  alarm: z.int().positive().optional(),
-  amount: z.string().max(24).optional(),
-  reps: z.int().positive().max(100000).optional(),
-});
+const title = z.string().trim().min(1).max(160);
+const content = z.string().trim().min(1).max(4000);
+const alarm = z.int().positive().optional();
+export const intent = z.union([
+  z.strictObject({
+    action: z.literal("task.create"),
+    title,
+    date: z.iso.date().optional(),
+    alarm,
+  }),
+  z.strictObject({
+    action: z.literal("task.move"),
+    title,
+    date: z.iso.date(),
+    alarm,
+  }),
+  z.strictObject({
+    action: z.literal("finance.expense"),
+    title,
+    amount: z
+      .string()
+      .max(24)
+      .regex(/^\d+(?:\.\d{1,2})?$/),
+  }),
+  z.strictObject({
+    action: z.literal("body.workout"),
+    title,
+    reps: z.int().positive().max(100000).optional(),
+  }),
+  z.strictObject({
+    action: z.enum(["note.create", "journal.create"]),
+    title,
+    content: content.optional(),
+  }),
+  z.strictObject({
+    action: z.enum(["note.update", "note.append"]),
+    title,
+    content,
+  }),
+  z.strictObject({
+    action: z.literal("note.rename"),
+    title,
+    replacement: title,
+  }),
+  z.strictObject({
+    action: z.literal("task.rename"),
+    title,
+    replacement: title,
+  }),
+  z.strictObject({
+    action: z.enum([
+      "task.complete",
+      "task.reopen",
+      "task.delete",
+      "habit.log",
+      "note.delete",
+      "note.read",
+      "task.read",
+    ]),
+    title,
+  }),
+]);
 export type Intent = z.infer<typeof intent>;
 export const triggers = [
   "Task completed",

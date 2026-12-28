@@ -1,3 +1,5 @@
+import "../src/style.css";
+import "../src/productivity/styles.css";
 import { installedWeb } from "./browser";
 import { android } from "./android";
 import { useEffect, useState, type FormEvent } from "react";
@@ -24,10 +26,9 @@ import {
   profileId,
   type LocalStore,
 } from "./local";
-import "../src/style.css";
-import "../src/productivity/styles.css";
 import "./style.css";
 
+declare const __NEXUS_VERSION__: string;
 appearance();
 installDownloads();
 type Mode = "loading" | "start" | "new" | "open" | "restore";
@@ -52,18 +53,43 @@ function App() {
       60000,
     );
     let alive = true;
-    void navigator.serviceWorker.ready.then(({ active }) => {
-      const check = () => {
-        if (alive && active?.state === "activated") {
+    let detach = () => {};
+    void navigator.serviceWorker.ready.then((registration) => {
+      if (!alive) return;
+      const { active } = registration;
+      let installing: ServiceWorker | null = null;
+      function watch() {
+        installing?.removeEventListener("statechange", check);
+        installing = registration.installing;
+        installing?.addEventListener("statechange", check);
+        check();
+      }
+      function check() {
+        if (!alive) return;
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          clearTimeout(timer);
+          status(
+            "Update ready. Save your work, close all NEXUS tabs and reopen the app.",
+          );
+          return;
+        }
+        if (active?.state === "activated") {
           clearTimeout(timer);
           status("Ready offline · Keep an external backup");
         }
-      };
-      check();
+      }
       active?.addEventListener("statechange", check);
+      registration.addEventListener("updatefound", watch);
+      watch();
+      detach = () => {
+        active?.removeEventListener("statechange", check);
+        installing?.removeEventListener("statechange", check);
+        registration.removeEventListener("updatefound", watch);
+      };
     });
     return () => {
       alive = false;
+      detach();
       clearTimeout(timer);
     };
   }, []);
@@ -388,9 +414,10 @@ function App() {
         </div>
         <footer className="flex items-center gap-2">
           <ShieldCheck size={16} />
-          {installedWeb
-            ? availability
-            : "Offline workspace · Encrypted on this device"}
+          <span>
+            NEXUS {__NEXUS_VERSION__} ·{" "}
+            {installedWeb ? availability : "Encrypted on this device"}
+          </span>
         </footer>
       </section>
     </main>

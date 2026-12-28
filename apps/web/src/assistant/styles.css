@@ -1,0 +1,95 @@
+.assistant {
+  width: min(100%, 860px);
+  margin-inline: auto;
+}
+.assistant .command-box {
+  padding: 0 var(--pad);
+  transition: border-color 0.15s;
+}
+.assistant .command-box:focus-within {
+  border-color: var(--accent);
+}
+.assistant #command {
+  background: transparent;
+  padding: var(--pad) 0;
+  border: 0;
+  box-shadow: none;
+  font-size: 1.08rem;
+  outline: none;
+  line-height: 1.6;
+  display: block;
+}
+.command-tools,
+.dictate,
+.command-actions,
+.dictate span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.command-tools {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.dictate {
+  flex: 1 1 210px;
+}
+.dictate span {
+  gap: 6px;
+  color: var(--accent);
+  margin: 0;
+}
+.command-actions {
+  margin-left: auto;
+}
+.command-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.command-grid button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 14px;
+  text-align: start;
+  justify-content: start;
+  font-size: 0.92rem;
+  gap: 12px;
+}
+.command-grid button:hover {
+  border-color: var(--accent);
+}
+.command-grid svg {
+  color: var(--accent);
+}
+.assistant .db-link {
+  text-align: start;
+}
+.assistant .reply p {
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.assistant .reply details,
+.suggestions details {
+  margin-top: 14px;
+}
+@media (max-width: 540px) {
+  .assistant .command-box {
+    padding-inline: 14px;
+  }
+  .command-grid {
+    margin-top: 12px;
+    gap: 7px;
+  }
+  .command-grid button {
+    padding: 10px;
+  }
+  .command-actions {
+    width: 100%;
+  }
+  .command-actions .primary {
+    flex: 1;
+  }
+}

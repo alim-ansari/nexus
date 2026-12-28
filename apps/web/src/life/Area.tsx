@@ -1,3 +1,16 @@
+import {
+  Activity,
+  Dumbbell,
+  Droplets,
+  Moon,
+  Apple,
+  HeartPulse,
+  Plus,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  MoonStar,
+  House,
+} from "lucide-react";
 import { useState } from "react";
 import type { Entry } from "../store";
 import { active, dateKey } from "../planning/engine";
@@ -22,9 +35,20 @@ export default function AreaPage({
   open: (e: Entry) => void;
   create: (d: Database) => void;
 }) {
+  const Icon = {
+    body: HeartPulse,
+    career: BriefcaseBusiness,
+    deen: MoonStar,
+    life: House,
+  }[area];
   const [date, set] = useState(dateKey(Date.now()));
   const dbs = active(items, "database");
   const rows = active(items, "row").filter((r) => !r.value.template);
+  const counts = new Map<string, number>();
+  for (const {
+    value: { databaseId },
+  } of rows)
+    counts.set(databaseId, (counts.get(databaseId) ?? 0) + 1);
   function records(title: string) {
     return dbs
       .filter((x) => x.value.preset === "body/" + title)
@@ -60,21 +84,23 @@ export default function AreaPage({
     .slice(0, 7);
   const minutes = sleepLog.map((x) => sleepMinutes(x.db, x.row.value));
   return (
-    <div className="db">
-      <h2>{names[area]}</h2>
+    <div className="db area">
+      <div className="area-head">
+        <h2>{names[area]}</h2>
+        {area === "body" && (
+          <label>
+            Log date
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => set(e.target.value)}
+            />
+          </label>
+        )}
+      </div>
       {area === "body" && (
         <>
-          <div className="db-line">
-            <label>
-              Log date
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => set(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="db-grid">
+          <div className="metrics box">
             {Object.entries({
               "Training volume · kg": workouts
                 .filter((r) => r.get("Date") === date)
@@ -91,12 +117,16 @@ export default function AreaPage({
                   (k) => [k, sum("Meals", k)],
                 ),
               ),
-            }).map(([k, v]) => (
-              <div key={k} className="db-card">
-                <small>{k}</small>
-                <strong>{Number(v.toFixed(2))}</strong>
-              </div>
-            ))}
+            }).map(([k, v], i) => {
+              const Metric = [Dumbbell, Activity, Moon, Droplets, Apple][i];
+              return (
+                <div key={k}>
+                  {Metric && <Metric size={18} />}
+                  <small>{k}</small>
+                  <strong>{Number(v.toFixed(2))}</strong>
+                </div>
+              );
+            })}
           </div>
           <p className="help">
             Totals use recorded entries. Enter nutrients for the full meal.
@@ -145,11 +175,8 @@ export default function AreaPage({
           this section at any time.
         </p>
       )}
-      <p className="help">
-        Choose a tracker to set up its fields or open an existing one. Use
-        record templates for repeated entries.
-      </p>
-      <div className="db-grid">
+      <h3 className="mt-5">Trackers</h3>
+      <div className="db-grid trackers">
         {catalogs[area].map((spec) => {
           const instances = dbs.filter(
             (d) => d.value.preset === preset(area, spec.title),
@@ -161,10 +188,15 @@ export default function AreaPage({
                 key={x.local.id}
                 onClick={() => open(x)}
               >
+                <span className="tracker-icon">
+                  <Icon size={18} />
+                  <ArrowUpRight size={16} />
+                </span>
                 <strong>{x.value.title}</strong>
                 <small>
-                  {rows.filter((r) => r.value.databaseId === x.local.id).length}{" "}
-                  entries
+                  {counts.get(x.local.id) === 1
+                    ? "1 entry"
+                    : (counts.get(x.local.id) ?? 0) + " entries"}
                 </small>
               </button>
             ))
@@ -174,6 +206,10 @@ export default function AreaPage({
               className="db-card"
               onClick={() => create(build(area, spec))}
             >
+              <span className="tracker-icon">
+                <Icon size={18} />
+                <Plus size={16} />
+              </span>
               <strong>{spec.title}</strong>
               <small>Set up tracker</small>
             </button>

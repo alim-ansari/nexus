@@ -1,7 +1,16 @@
 import { StudyFields, studyData } from "../mind/Fields";
 import { Fields, planningData } from "../planning/Fields";
 import { useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, Trash2, X } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  Trash2,
+  X,
+  BellPlus,
+  SlidersHorizontal,
+  CalendarClock,
+  LockKeyhole,
+} from "lucide-react";
 import { item, type Item } from "../../../../packages/schemas";
 import type { Entry } from "../store";
 import { labels, convert, details, localTime, when, type Kind } from "./engine";
@@ -91,8 +100,8 @@ export function Editor({
     save(result.data);
   }
   return (
-    <>
-      <div className="flex justify-between items-center mb-6">
+    <section className="composer">
+      <div className="flex justify-between items-center mb-4">
         <h2>
           {entry?.remote
             ? "Resolve conflict"
@@ -177,6 +186,7 @@ export function Editor({
         </div>
       ) : (
         <form
+          className="box"
           onSubmit={(e) =>
             submit(
               e,
@@ -187,7 +197,7 @@ export function Editor({
             )
           }
         >
-          <div className="box editor">
+          <div className="editor">
             {(initial.kind === "note" || initial.kind === "inbox") && (
               <label className="inline-select">
                 Save as
@@ -211,6 +221,7 @@ export function Editor({
               required
             />
             <textarea
+              rows={3}
               name="body"
               aria-label={
                 kind === "flashcard"
@@ -233,7 +244,9 @@ export function Editor({
             />
             <div className="fields">
               <StudyFields value={current} items={items} />
-              <Fields value={current} items={items} />
+              {current.kind !== "task" && (
+                <Fields value={current} items={items} />
+              )}
               {current.kind === "task" && (
                 <>
                   <label>
@@ -252,6 +265,26 @@ export function Editor({
                       ))}
                     </select>
                   </label>
+                </>
+              )}
+            </div>
+            {current.kind === "task" && (
+              <details
+                className="options"
+                open={
+                  !!(
+                    current.projectId ||
+                    current.minutes ||
+                    current.repeat !== "Never"
+                  )
+                }
+              >
+                <summary>
+                  <SlidersHorizontal size={16} />
+                  Project, estimate & repeat
+                </summary>
+                <div className="fields">
+                  <Fields value={current} items={items} />
                   <label>
                     Repeat
                     <select name="repeat" defaultValue={current.repeat}>
@@ -260,51 +293,69 @@ export function Editor({
                       ))}
                     </select>
                   </label>
-                </>
-              )}
-              <label>
-                Reminder
-                <input
-                  name="reminder"
-                  type="datetime-local"
-                  defaultValue={
-                    initial.remindAt ? localTime(initial.remindAt) : ""
-                  }
-                />
-              </label>
-              {extraTimes.map((t, i) => (
-                <label key={i}>
-                  Additional reminder {i + 1}
+                </div>
+              </details>
+            )}
+            <details
+              className="options"
+              open={
+                !!(
+                  initial.remindAt ||
+                  initial.tags.length ||
+                  initial.extraReminders?.length ||
+                  initial.kind === "inbox"
+                )
+              }
+            >
+              <summary>
+                <CalendarClock size={16} />
+                Reminders & tags
+              </summary>
+              <div className="fields">
+                <label>
+                  Reminder
                   <input
+                    name="reminder"
                     type="datetime-local"
-                    value={t}
-                    onChange={(e) =>
-                      more(
-                        extraTimes.map((v, j) =>
-                          i === j ? e.target.value : v,
-                        ),
-                      )
+                    defaultValue={
+                      initial.remindAt ? localTime(initial.remindAt) : ""
                     }
                   />
                 </label>
-              ))}
+                {extraTimes.map((t, i) => (
+                  <label key={i}>
+                    Additional reminder {i + 1}
+                    <input
+                      type="datetime-local"
+                      value={t}
+                      onChange={(e) =>
+                        more(
+                          extraTimes.map((v, j) =>
+                            i === j ? e.target.value : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+                <label>
+                  Tags
+                  <input
+                    name="tags"
+                    defaultValue={initial.tags.join(", ")}
+                    placeholder="work, personal"
+                  />
+                </label>
+              </div>
               <button
-                className="secondary"
+                className="add-time"
                 type="button"
                 disabled={extraTimes.length >= 8}
                 onClick={() => more([...extraTimes, ""])}
               >
-                Add reminder
+                <BellPlus size={16} /> Add reminder
               </button>
-              <label>
-                Tags
-                <input
-                  name="tags"
-                  defaultValue={initial.tags.join(", ")}
-                  placeholder="work, personal"
-                />
-              </label>
-            </div>
+            </details>
             {current.kind === "task" && current.history.length > 0 && (
               <details>
                 <summary>Completion history ({current.history.length})</summary>
@@ -314,14 +365,17 @@ export function Editor({
               </details>
             )}
           </div>
-          <p className="help mt-3">
-            Save before leaving. The vault locks after 15 minutes of inactivity.
-          </p>
+
           {error && <p role="alert">{error}</p>}
           <div className="actions">
             <button disabled={busy} className="primary">
               Save {label}
             </button>
+            {!entry && (
+              <span className="help">
+                <LockKeyhole size={14} /> Save before leaving
+              </span>
+            )}
             {entry && (
               <>
                 <button
@@ -359,6 +413,6 @@ export function Editor({
           </div>
         </form>
       )}
-    </>
+    </section>
   );
 }

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { Monitor } from "lucide-react";
+import Dexie from "dexie";
+import { useEffect, useState } from "react";
 import { unlock } from "../../../packages/crypto";
 import type { Account } from "../../../packages/schemas";
 import type { Store } from "./store";
 export function appearance() {
   const root = document.documentElement.dataset;
-  root.accent = localStorage.accent ?? "Pine";
+  root.accent = localStorage.accent ?? "Indigo";
   root.size = localStorage.size ?? "Standard";
   root.density = localStorage.density ?? "Comfortable";
 }
@@ -20,14 +22,23 @@ export function Device({
   act: (f: () => Promise<unknown>) => void;
 }) {
   const [space, set] = useState("");
+  const [legacy, setLegacy] = useState(false);
+  useEffect(() => {
+    Dexie.exists("nexus-models")
+      .then(setLegacy)
+      .catch(() => {});
+  }, []);
   const [pass, change] = useState("");
   const [minutes, time] = useState(localStorage.lockMinutes ?? "15");
   return (
     <details className="box db mt-5">
-      <summary>Device, storage and data export</summary>
+      <summary>
+        <Monitor size={18} />
+        Device, storage and data export
+      </summary>
       <div className="db-line">
         {Object.entries({
-          accent: ["Pine", "Blue", "Plum"],
+          accent: ["Indigo", "Pine", "Blue", "Plum"],
           size: ["Standard", "Large", "Largest"],
           density: ["Comfortable", "Compact"],
         }).map(([name, options]) => (
@@ -64,6 +75,26 @@ export function Device({
           </select>
         </label>
       </div>
+      {legacy && (
+        <button
+          className="secondary"
+          onClick={() => {
+            if (
+              confirm(
+                "Remove old Assistant model storage for all accounts on this device? Your vault will stay intact.",
+              )
+            ) {
+              act(async () => {
+                await Dexie.delete("nexus-models");
+                setLegacy(false);
+                await window.caches?.delete("model-engine");
+              });
+            }
+          }}
+        >
+          Remove old Assistant model storage
+        </button>
+      )}
       {!desktop && (
         <>
           <button

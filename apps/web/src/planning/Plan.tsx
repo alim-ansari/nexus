@@ -1,3 +1,4 @@
+import { Filters } from "../controls";
 import { Overview, horizons, type Horizon } from "./Horizon";
 import { lazy, Suspense, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -57,7 +58,7 @@ export default function Planning(p: PlanningProps) {
             </button>
           )}
       </div>
-      <div className="filters tabs">
+      <Filters value={view}>
         {(Object.keys(plans) as Plan[]).map((k) => (
           <button
             key={k}
@@ -67,7 +68,7 @@ export default function Planning(p: PlanningProps) {
             {plans[k]}
           </button>
         ))}
-      </div>
+      </Filters>
       {view === "planner" ? (
         <Planner {...p} />
       ) : view === "event" ? (
@@ -168,63 +169,69 @@ function Planner(p: PlanningProps) {
         <>
           <div className="box dayplan">
             <h3>{format(morning, "EEEE, MMMM d")}</h3>
-            {active(items, "event").length > 0 && (
-              <select
-                className="horizon mt-3"
-                aria-label="Reuse a time block"
-                value=""
-                onChange={(e) => {
-                  const template = active(items, "event").find(
-                    (t) => t.local.id === e.target.value,
-                  );
-                  if (!template) return;
-                  const v = template.value;
-                  const base = v.allDay
-                    ? Date.parse(date + "T00:00Z")
-                    : +parseISO(date + "T" + format(v.start, "HH:mm"));
-                  compose({
-                    ...v,
-                    start: base,
-                    end: base + (v.end - v.start),
-                    repeat: "Never",
-                    until: null,
-                    remindAt: null,
-                    taskId: null,
-                  });
-                }}
-              >
-                <option value="" disabled>
-                  Reuse a time block…
-                </option>
-                {active(items, "event").map((t) => (
-                  <option key={t.local.id} value={t.local.id}>
-                    {t.value.title}
+            <details className="window-options">
+              <summary>
+                Planning hours · {from} – {to}
+                {active(items, "event").length > 0 && " · Reuse a time block"}
+              </summary>
+              {active(items, "event").length > 0 && (
+                <select
+                  className="horizon mt-3"
+                  aria-label="Reuse a time block"
+                  value=""
+                  onChange={(e) => {
+                    const template = active(items, "event").find(
+                      (t) => t.local.id === e.target.value,
+                    );
+                    if (!template) return;
+                    const v = template.value;
+                    const base = v.allDay
+                      ? Date.parse(date + "T00:00Z")
+                      : +parseISO(date + "T" + format(v.start, "HH:mm"));
+                    compose({
+                      ...v,
+                      start: base,
+                      end: base + (v.end - v.start),
+                      repeat: "Never",
+                      until: null,
+                      remindAt: null,
+                      taskId: null,
+                    });
+                  }}
+                >
+                  <option value="" disabled>
+                    Reuse a time block…
                   </option>
-                ))}
-              </select>
-            )}
-            <div className="hours">
-              <label>
-                From
-                <input
-                  type="time"
-                  value={from}
-                  onChange={(e) => {
-                    setFrom(e.target.value);
-                  }}
-                />
-              </label>
-              <label>
-                Until
-                <input
-                  type="time"
-                  value={to}
-                  onChange={(e) => {
-                    setTo(e.target.value);
-                  }}
-                />
-              </label>
-            </div>
+                  {active(items, "event").map((t) => (
+                    <option key={t.local.id} value={t.local.id}>
+                      {t.value.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <div className="hours">
+                <label>
+                  From
+                  <input
+                    type="time"
+                    value={from}
+                    onChange={(e) => {
+                      setFrom(e.target.value);
+                    }}
+                  />
+                </label>
+                <label>
+                  Until
+                  <input
+                    type="time"
+                    value={to}
+                    onChange={(e) => {
+                      setTo(e.target.value);
+                    }}
+                  />
+                </label>
+              </div>
+            </details>
             {end > start ? (
               <p className="summary">
                 {window.busy} min scheduled · {window.free} min free ·{" "}

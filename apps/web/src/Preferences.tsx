@@ -2,7 +2,7 @@ import { Device } from "./Device";
 import { Security } from "./Security";
 import { unlock } from "../../../packages/crypto";
 import { Backup } from "./Backup";
-import { ShieldCheck } from "lucide-react";
+import { Bell, ShieldCheck } from "lucide-react";
 import { Field } from "./controls";
 import { request } from "../../../packages/sync";
 import type { Account } from "../../../packages/schemas";
@@ -51,7 +51,7 @@ export function Preferences({
     });
   }
   return (
-    <>
+    <div className="settings">
       <h2>Settings</h2>
       <p className="sub">{user.email}</p>
       {children}
@@ -62,10 +62,12 @@ export function Preferences({
         </>
       ) : (
         <>
-          <div className="box">
-            <h3>Privacy</h3>
+          <details className="box">
+            <summary>
+              <ShieldCheck size={18} />
+              Privacy & account password
+            </summary>
             <p className="my-4">
-              <ShieldCheck className="inline mr-2" size={18} />
               Your vault locks automatically after inactivity. Signing out keeps
               encrypted items on this device, including pending changes.
             </p>
@@ -103,7 +105,7 @@ export function Preferences({
                 Update password
               </button>
             </form>
-          </div>
+          </details>
           <Device user={user} store={store} act={act} />
           <Security
             user={user}
@@ -116,7 +118,10 @@ export function Preferences({
         </>
       )}
       <section className="box mt-5">
-        <h3>Reminder notifications</h3>
+        <h3>
+          <Bell size={18} />
+          Reminder notifications
+        </h3>
         <details>
           <summary>Alerts since unlock ({history.length})</summary>
           {history.map((s, i) => (
@@ -132,6 +137,6 @@ export function Preferences({
           {enabled ? "Disable" : "Enable"} notifications
         </button>
       </section>
-    </>
+    </div>
   );
 }

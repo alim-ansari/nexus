@@ -14,7 +14,7 @@ Use **Settings → Backups & restore → Export backup**. Keep a copy on another
 
 On an existing device, unlock first. Preview the file in Settings. Merge skips identical and older revisions. Review independent edits and potential duplicate transactions before applying. Selective restore includes dependencies. Replace overwrites the current workspace, including newer local edits. NEXUS first saves a safety copy. Existing profiles keep their own credentials. Changing a password leaves older exports protected by their original credential.
 
-The desktop format includes saved records, embedded attachments, revision ancestry, deletions, layout and supported preferences. Unsaved drafts, external model files, notification permission and update configuration stay on the device. Browser exports use a different format. The serialized desktop workspace is limited to 64 MB before encryption. Each save rewrites the encrypted snapshot.
+The desktop format includes saved records, embedded attachments, revision ancestry, deletions, layout and supported preferences. Unsaved drafts, notification permission and update configuration stay on the device. Browser exports use a different format. The serialized desktop workspace is limited to 64 MB before encryption. Each save rewrites the encrypted snapshot.
 
 ## Updates
 

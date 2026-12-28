@@ -1,3 +1,4 @@
+import { Filters } from "../controls";
 import { useState, useMemo } from "react";
 import {
   addDays,
@@ -30,7 +31,7 @@ export function Brief({
     (e) => !e.value.completed && e.value.due && e.value.due <= end,
   );
   return (
-    <div className="box mt-4">
+    <div className="box brief">
       <div className="flex justify-between flex-wrap gap-3">
         <h3>Daily briefing</h3>
         <button onClick={open}>Review insights</button>
@@ -183,7 +184,7 @@ export default function Insights({
             strokeWidth="2"
           />
         </svg>
-        <div className="heat">
+        <div className="activity-heat">
           {days.map(([k, n]) => (
             <button
               className={"heat" + (n ? Math.ceil((n * 4) / max) : 0)}
@@ -250,7 +251,7 @@ export default function Insights({
   return (
     <div className="db">
       <h2>Insights</h2>
-      <div className="filters">
+      <Filters value={period}>
         {periods.map((p) => (
           <button
             key={p}
@@ -263,7 +264,7 @@ export default function Insights({
             {p}
           </button>
         ))}
-      </div>
+      </Filters>
       {period === "Custom" && (
         <div className="db-line">
           <label>

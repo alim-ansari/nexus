@@ -5,20 +5,20 @@
   background: var(--soft);
   margin: 16px 0;
 }
-.heat {
+.activity-heat {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   max-height: 320px;
   overflow: auto;
 }
-.heat button {
+.activity-heat button {
   width: 36px;
   font-size: 12px;
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-.heat button[aria-pressed="true"] {
+.activity-heat button[aria-pressed="true"] {
   border: 2px solid var(--accent);
 }
 .heat1 {

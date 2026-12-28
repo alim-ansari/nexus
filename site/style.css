@@ -5,10 +5,10 @@
   font-display: swap;
 }
 :root {
-  --ink: #113e37;
-  --pine: #096859;
-  --line: #d6dfd9;
-  --paper: #fcfbf6;
+  --ink: #191c35;
+  --pine: #5042cd;
+  --line: #dce0ef;
+  --paper: #fafbff;
   color: var(--ink);
   background: var(--paper);
   font:
@@ -78,14 +78,14 @@ nav {
   color: var(--pine);
 }
 .links {
-  gap: 40px;
+  gap: 24px;
 }
 .outline,
 .button {
   gap: 11px;
   justify-content: center;
   border-radius: 11px;
-  border: 1px solid #94ada7;
+  border: 1px solid #c2c6df;
   padding: 11px 19px;
   font-weight: 600;
 }
@@ -93,8 +93,8 @@ nav {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-block: 1px solid #173e3511;
-  background: #f6f6ec;
+  border-block: 1px solid #33305916;
+  background: #f3f3ff;
 }
 .hero:before {
   position: absolute;
@@ -104,12 +104,12 @@ nav {
   background:
     linear-gradient(
       90deg,
-      #f7f7ee 8%,
-      #f7f7ee 30%,
-      #f7f7eedd 39%,
-      #f7f7ee00 72%
+      #f4f5ff 8%,
+      #f4f5ff 30%,
+      #f4f5ffdd 39%,
+      #f4f5ff00 72%
     ),
-    url("./app/valley.webp") right 46% / 74% auto no-repeat;
+    url("./app/dawn.webp") right 46% / cover no-repeat;
 }
 .split {
   display: grid;
@@ -130,19 +130,19 @@ nav {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #218975;
-  box-shadow: 0 0 0 4px #21897519;
+  background: #584adc;
+  box-shadow: 0 0 0 4px #584adc19;
   margin-left: 3px;
 }
 h1,
 h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
+  font-family: inherit;
+  font-weight: 680;
   letter-spacing: -0.055em;
   line-height: 0.99;
 }
 h1 {
-  font-size: clamp(65px, 6.8vw, 102px);
+  font-size: clamp(52px, 5.25vw, 78px);
   margin: 26px 0;
 }
 em {
@@ -152,7 +152,7 @@ em {
   font-size: clamp(1.06rem, 1.37vw, 1.25rem);
   max-width: 24em;
   line-height: 1.6;
-  color: #3b5751;
+  color: #484e6a;
   padding-right: 26px;
 }
 .cta {
@@ -174,42 +174,42 @@ em {
   box-shadow: 0 3px 7px #0a433620;
 }
 .button:hover {
-  background: #064a40;
+  background: #392dae;
   color: white;
   text-decoration: none;
 }
 .privacy {
   gap: 8px;
-  color: #41605a;
+  color: #545a78;
   font-size: 0.81rem;
 }
 .privacy svg {
   flex-shrink: 0;
 }
 figure {
-  width: 109%;
+  width: 102%;
   padding-left: 9px;
 }
 .screen {
   overflow: hidden;
   border: 1px solid #fff9;
   border-radius: 16px;
-  background: #fafbf8;
+  background: #fafbff;
   box-shadow:
-    0 26px 60px #062f3044,
-    0 2px 6px #062f3022;
+    0 26px 60px #23196830,
+    0 2px 6px #23196814;
 }
 .bar {
-  background: #f1f3ef;
+  background: #f3f4fa;
   display: flex;
   gap: 6px;
   padding: 11px 15px;
-  border-bottom: 1px solid #e4e9e5;
+  border-bottom: 1px solid #e1e3ef;
 }
 .bar i {
   width: 8px;
   height: 8px;
-  background: #b2c6bf;
+  background: #bbc0d9;
   border-radius: 50%;
 }
 .screen img {
@@ -218,16 +218,16 @@ figure {
   height: auto;
 }
 .block {
-  padding-block: 80px;
+  padding-block: 64px;
 }
 h2 {
-  font-size: clamp(42px, 4.6vw, 68px);
+  font-size: clamp(32px, 3.5vw, 54px);
   margin: 14px 0 19px;
 }
 .sub,
 .panel p,
 details p {
-  color: #52635f;
+  color: #535a77;
 }
 #platforms {
   display: grid;
@@ -252,12 +252,12 @@ details p {
 }
 #platforms button[aria-pressed="true"],
 #platforms button:hover {
-  background: #e5f2ec;
+  background: #eeecff;
   border-color: var(--pine);
-  color: #085d50;
+  color: #4839bc;
 }
 .panel {
-  background: #eef2ec;
+  background: #f0f1fb;
   padding: 32px;
   gap: 30px;
   border-radius: 16px;
@@ -282,13 +282,13 @@ details p {
 .small {
   margin-top: 20px;
   font-size: 0.85rem;
-  color: #47625d;
+  color: #505673;
 }
 .small span {
   margin-inline: 8px;
 }
 #questions {
-  background: #edf2ec;
+  background: #f0f1fb;
 }
 .faq {
   display: grid;
@@ -296,7 +296,7 @@ details p {
   gap: 30px;
 }
 details {
-  border-bottom: 1px solid #cad8d2;
+  border-bottom: 1px solid #d4d7ea;
 }
 summary {
   display: flex;
@@ -336,7 +336,7 @@ footer b {
     grid-template-columns: 51% 49%;
   }
   figure {
-    width: 125%;
+    width: 107%;
   }
   .privacy {
     font-size: 0.73rem;
@@ -360,8 +360,8 @@ footer b {
   }
   .hero:before {
     background:
-      linear-gradient(#f7f7ee 0%, #f7f7ee 53%, #f7f7ee00 80%),
-      url("./app/valley.webp") center bottom 30% / cover;
+      linear-gradient(#f4f5ff 0%, #f4f5ff 53%, #f4f5ff00 80%),
+      url("./app/dawn.webp") center bottom 30% / cover;
   }
   .split {
     display: block;
@@ -371,7 +371,7 @@ footer b {
     max-width: 490px;
   }
   h1 {
-    font-size: clamp(56px, 13.8vw, 82px);
+    font-size: clamp(40px, 11.8vw, 70px);
     margin: 18px 0;
   }
   .lead {
@@ -444,5 +444,70 @@ footer b {
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
+  }
+}
+
+em {
+  font-style: normal;
+}
+.cta {
+  flex-wrap: wrap;
+}
+.news {
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.news .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 30px;
+}
+.news h2 {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  margin: 0 0 8px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.news p,
+#upgrade li {
+  color: #535a77;
+  font-size: 0.94rem;
+}
+#upgrade {
+  padding-top: 32px;
+  scroll-margin-top: 20px;
+}
+#upgrade h3 {
+  margin: 0;
+}
+#upgrade ol {
+  padding-left: 1.5rem;
+  max-width: 820px;
+}
+#upgrade li {
+  padding-left: 6px;
+  margin: 7px 0;
+}
+#upgrade li::marker {
+  color: var(--pine);
+  font-weight: 650;
+}
+@media (max-width: 970px) {
+  .links {
+    display: none;
+  }
+  .intro {
+    padding-right: 10px;
+  }
+  figure {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .intro {
+    padding: 0;
   }
 }

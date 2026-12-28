@@ -2,6 +2,32 @@
 
 The local implementation has reached Phase 11, the final roadmap phase. The remaining work is release validation and gaps against the detailed brief. Use test data until independent review.
 
+## Local release candidate · 1.2.0
+
+Prepared the redesigned workspace, model-free Assistant, landing page, [update announcement](docs/release-1.2.0.md) and versioned packages. Nothing has been pushed, published or sent. GitHub sign-in was unavailable and the owner chose local preparation only. The public 1.1.0 release is unchanged. Windows and both Mac packages await the Desktop builds workflow. Complete [release operations](docs/releases.md) before publishing. The standalone app has no contact list for previous users.
+
+- Local files in `dist/releases/v1.2.0` include Android, Linux, the signed Linux update, linux.json, the offline web ZIP and SHA256SUMS. The production site output is in `dist/pages`. A separate `dist/preview-1.2.0` copy uses local download paths. Rebuild the site and checksums when adding the other native builds.
+- Added a fresh check for ambiguous or changed targets before Assistant writes. Unclear lines now prevent the whole batch from applying. Web updates wait for clients to close. The unlock screen displays the installed version. No automatic reload or vault migration.
+- Frozen offline install, `pnpm typecheck`, `pnpm lint`, `pnpm test` (45 passed), `pnpm build`, `pnpm e2e` (11 passed, 44.6 seconds on isolated ports 5191 and 3017) and both release Rust tests passed. The preview proxy logged a socket reset during teardown. The Linux build needed the local GTK and OpenSSL development paths. Signing correctly rejected a stale binary after a packaging command failed. The corrected package passed signature verification.
+- Installed the signed Linux update over an isolated 1.1.0 copy, compared the executable and reopened its vault under WebKit. Android code 120 passed APK signature verification with the same signing certificate as 110. Compared packaged Android and web files against their builds. Verified all five staged hashes and their local preview downloads. No physical handset, microphone or Android runtime upgrade test for this version.
+- Tested the landing page at 320, 390, 768, 1024 and 1440 CSS pixels, device choices, demo, offline setup, unlock, snapshots and encrypted export. A Chromium upgrade from the 1.1.0 web ZIP preserved the vault and task offline. Immediate reopen initially returned the old version. Closing all clients and allowing service worker activation before reopening passed.
+
+## Assistant · local changes
+
+Removed the optional GGUF loader, inference dependency and runtime cache rule. Users can remove legacy storage from Settings. The Assistant accepts typed and dictated English, with full-title task and note commands, local previews, explicit confirmation, note history and immediate undo for nonfinancial changes. Added browser language-pack setup, a local-only Android speech adapter and a typing fallback. No API or sync format changes. See [usage examples](README.md#assistant-and-automation).
+
+Verified `pnpm typecheck`, `pnpm lint`, `pnpm test` (44 passed), `pnpm build` and `pnpm e2e` (11 Chromium scenarios passed without retries, 39.1 seconds). Temporary test configuration used ports 5191 and 3017 with a disposable database. The Assistant scenario simulates local speech setup, cancellation, editable previews and cloud-only fallback, then exercises offline edits, deletion, undo and sync. Checked preview layout at 320, 375, 768 and 1280 CSS pixels with no page overflow. Fixed a shared editor width rule that narrowed the desktop input.
+
+Compiled the Android activity with API 35, built the standalone assets, ran D8 and linked a temporary unsigned APK with AAPT2. Archive verification passed and the manifest contained only microphone and biometric permissions. No signed release. Actual speech downloads, microphone accuracy and Android permission flows still require real-device testing.
+
+## Workspace redesign · local changes
+
+Redesigned web and standalone access, navigation, Home, search, quick capture, settings and module screens. The dashboard includes an optional week selector linked to Plan. Task, writing, finance and tracker editors group secondary controls behind disclosure panels. Phone layouts keep editor actions in reach. Existing display preferences, custom shortcut order, local pending data and conflict resolution are unchanged. See [interface notes](docs/interface.md).
+
+Verified `pnpm typecheck`, `pnpm lint`, `pnpm test` (40 passed), `pnpm build` and `pnpm e2e` (11 Chromium scenarios passed together without retries, including the Home and Settings axe checks). The existing development server occupied the normal ports. Temporary test configuration used 5191 and 3017 with a disposable database. Earlier runs exposed accessible-name mismatches, ambiguous test selectors and a registration rate limit after retries. The notification check timed out twice before passing in isolation and in the final suite. No notification or API changes.
+
+Checked the populated demo for page overflow at 320, 375, 768, 980 and 1280 CSS pixels. Reviewed desktop and phone layouts in both themes. Built the portable web edition and verified setup, saving, offline reload, unlock, saved task estimates and cached artwork in Chromium. No new public release, native packaging or physical device testing.
+
 ## Public release · 1.1.0
 
 Published the [source](https://github.com/alim-ansari/nexus), [downloads](https://github.com/alim-ansari/nexus/releases/tag/v1.1.0) and [platform landing page](https://alim-ansari.github.io/nexus/). Release files are collected locally in dist/releases/v1.1.0. The release includes a Windows x64 installer and portable executable, Mac app bundles for Apple silicon and Intel, Linux x86-64, a signed Android APK and a static installable offline web edition for Safari and other browsers. See [release operations](docs/releases.md). The main branch includes a Windows Tauri lockfile correction and NSIS recipe added after the original tag.
@@ -46,8 +72,8 @@ Verified the production dependency subset, web build inputs and API imports in c
 ## Release checks and remaining scope
 
 - Next, run the Compose stack on a Docker host and rehearse a private HTTPS deployment. The local host lacked a Docker daemon. Verify upgrades and rollback on fresh volumes. Repeat security review independently.
-- Validate installed PWA behaviour, voice packs and notifications on physical phones, plus screen readers and other browsers. Alerts and automations require an unlocked app. No reliable closed-app push. Test a trusted compatible GGUF on target hardware. No model weights ship with NEXUS.
-- Commands use English parsing. Full regional settings and localisation, automatic prayer calculations, broad model compatibility and large-vault performance benchmarks remain open. Life trackers use editable database presets. Banking data is manual. Snapshots add copies and can double ledger totals. Existing credentials can still open older backups.
+- Validate installed PWA behaviour, voice packs and notifications on physical phones, plus screen readers and other browsers. Alerts and automations require an unlocked app. No reliable closed-app push. Verify local speech pack installation, permission denial and Android microphone behaviour on target hardware.
+- Commands use English parsing. Full regional settings and localisation, automatic prayer calculations, regional dictation coverage and large-vault performance benchmarks remain open. Life trackers use editable database presets. Banking data is manual. Snapshots add copies and can double ledger totals. Existing credentials can still open older backups.
 - Start with pnpm dev:local for persistent loopback development. Stop it before browser tests. Offline reload needs the built PWA. Preserve .local/mongodb and pending encrypted browser data.
 
 ## Standalone presentation demo

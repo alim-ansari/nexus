@@ -105,7 +105,7 @@ export function RecordEditor({
             {name}
             <textarea
               dir={f.metric === "Arabic" ? "rtl" : "auto"}
-              rows={4}
+              rows={2}
               maxLength={40000}
               value={text}
               onChange={(e) => set(e.target.value)}
@@ -285,11 +285,13 @@ export function RecordEditor({
           onChange={(e) => setRow({ ...row, title: e.target.value })}
         />
       </label>
-      {fields.map((f) => (
-        <div className="db-field" key={f.id}>
-          {input(f)}
-        </div>
-      ))}
+      <div className="record-fields">
+        {fields.map((f) => (
+          <div className="db-field" key={f.id}>
+            {input(f)}
+          </div>
+        ))}
+      </div>
       {start.value.preset && (
         <label>
           Reminder

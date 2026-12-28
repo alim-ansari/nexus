@@ -304,6 +304,9 @@ function Writer({
                   onChange={(e) => update({ mood: e.target.value })}
                 />
               </label>
+            </div>
+            <details>
+              <summary>Writing prompt</summary>
               <label>
                 Writing prompt
                 <select
@@ -323,15 +326,15 @@ function Writer({
                   ))}
                 </select>
               </label>
-            </div>
-            <input
-              aria-label="Custom prompt"
-              className="input w-full mt-3"
-              maxLength={500}
-              placeholder="Write your own prompt"
-              value={doc.prompt}
-              onChange={(e) => update({ prompt: e.target.value })}
-            />
+              <input
+                aria-label="Custom prompt"
+                className="input w-full mt-3"
+                maxLength={500}
+                placeholder="Write your own prompt"
+                value={doc.prompt}
+                onChange={(e) => update({ prompt: e.target.value })}
+              />
+            </details>
             {!entry && (
               <label className="checkfield mt-3">
                 <input
@@ -447,56 +450,65 @@ function Writer({
               ))}
             </details>
           )}
-          <div className="fields">
-            <label>
-              Tags
-              <input
-                value={tags}
-                placeholder="work, personal"
-                onChange={(e) => {
-                  setTags(e.target.value);
-                  update({});
-                }}
-              />
-            </label>
+          <details>
+            <summary>
+              {journal ? "Tags" : "Tags, folder, reminder & template"}
+            </summary>
+            <div className="fields">
+              <label>
+                Tags
+                <input
+                  value={tags}
+                  placeholder="work, personal"
+                  onChange={(e) => {
+                    setTags(e.target.value);
+                    update({});
+                  }}
+                />
+              </label>
+              {!journal && (
+                <>
+                  <label>
+                    Folder
+                    <input
+                      placeholder="Topic / Collection"
+                      maxLength={160}
+                      value={doc.folder ?? ""}
+                      onChange={(e) => update({ folder: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Reminder
+                    <input
+                      type="datetime-local"
+                      value={doc.remindAt ? localTime(doc.remindAt) : ""}
+                      onChange={(e) =>
+                        update({
+                          remindAt: e.target.value
+                            ? new Date(e.target.value).getTime()
+                            : null,
+                        })
+                      }
+                    />
+                  </label>
+                </>
+              )}
+            </div>
             {!journal && (
               <>
-                <label>
-                  Folder
+                <label className="checkfield">
                   <input
-                    placeholder="Topic / Collection"
-                    maxLength={160}
-                    value={doc.folder ?? ""}
-                    onChange={(e) => update({ folder: e.target.value })}
+                    type="checkbox"
+                    checked={!!doc.template}
+                    onChange={(e) => update({ template: e.target.checked })}
                   />
-                </label>
-                <label>
-                  Reminder
-                  <input
-                    type="datetime-local"
-                    value={doc.remindAt ? localTime(doc.remindAt) : ""}
-                    onChange={(e) =>
-                      update({
-                        remindAt: e.target.value
-                          ? new Date(e.target.value).getTime()
-                          : null,
-                      })
-                    }
-                  />
+                  Use as a template
                 </label>
               </>
             )}
-          </div>
+          </details>
           {!journal && (
             <>
-              <label className="checkfield">
-                <input
-                  type="checkbox"
-                  checked={!!doc.template}
-                  onChange={(e) => update({ template: e.target.checked })}
-                />
-                Use as a template
-              </label>
               <details>
                 <summary>Page links and backlinks ({backlinks.length})</summary>
                 <div className="fields">

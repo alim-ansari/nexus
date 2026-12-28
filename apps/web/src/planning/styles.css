@@ -18,23 +18,6 @@
 .full {
   grid-column: 1/-1;
 }
-.fields textarea {
-  min-height: 85px;
-  border: 1px solid var(--line);
-  padding: 12px;
-  font-weight: 400;
-  border-radius: 10px;
-  margin-top: 8px;
-}
-.workspace input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  display: inline-block;
-  flex: none;
-  accent-color: var(--accent);
-  margin: 0;
-  padding: 0;
-}
 .checkfield,
 .days label {
   display: flex;
@@ -203,18 +186,6 @@
   cursor: pointer;
   font-weight: 600;
 }
-.workspace aside {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-}
-.workspace aside nav {
-  margin: 26px 0;
-}
-.workspace aside.open {
-  position: fixed;
-}
 @media (max-width: 760px) {
   .heat {
     grid-template-columns: repeat(14, minmax(0, 1fr));
@@ -260,19 +231,36 @@
   font-size: 14px;
   max-width: 100%;
 }
-.today-strip {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
+.window-options {
+  margin: 9px 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
-.today-strip button {
-  padding: 14px;
-  background: var(--soft);
-  color: var(--accent);
-  border-radius: 10px;
-  text-align: left;
-  justify-content: start;
-  flex: 1;
-  min-width: min(100%, 210px);
+.window-options summary {
+  font-weight: 510;
+  padding-block: 5px;
+}
+.window-options .hours {
+  color: var(--text);
+}
+.datePick,
+.calbar {
+  margin: 0 0 12px;
+}
+.slot {
+  border-radius: 0;
+  margin-top: 0;
+}
+.slot small {
+  font-variant-numeric: tabular-nums;
+}
+.dayplan > .slot span:first-of-type {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+.dayplan > .slot:nth-child(even) span:first-of-type {
+  border-color: light-dark(#218d92, #69dddd);
+}
+.planning form.box + .box {
+  margin-top: 14px;
 }

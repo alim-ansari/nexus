@@ -93,7 +93,7 @@ export function Builder({
           Pin to sidebar
         </label>
       </div>
-      <h3>Fields</h3>
+      <h3>Fields ({db.fields.length})</h3>
       <p className="help">
         Every record has a title. Retiring a field keeps its values. Saved field
         types are fixed.
@@ -101,7 +101,18 @@ export function Builder({
       {db.fields.map((f, i) => {
         const fixed = existing && initial.fields.some((x) => x.id === f.id);
         return (
-          <div key={f.id} className="db-field">
+          <details
+            key={f.id}
+            className="db-field options"
+            open={!initial.fields.some((x) => x.id === f.id)}
+          >
+            <summary>
+              <strong>{f.name || "Untitled field"}</strong>{" "}
+              <small>
+                {f.type}
+                {f.retired ? " · Retired" : f.required ? " · Required" : ""}
+              </small>
+            </summary>
             <div className="db-line">
               <label>
                 Field name
@@ -231,7 +242,7 @@ export function Builder({
                 </select>
               </label>
             )}
-          </div>
+          </details>
         );
       })}
       <button

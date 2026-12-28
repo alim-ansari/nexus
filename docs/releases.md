@@ -15,12 +15,16 @@ The browser build stores an encrypted vault in IndexedDB. No account server or s
 
 For Linux in-app updates use the signed .nexus-update file or configure the optional release folder as `https://github.com/alim-ansari/nexus/releases/latest/download`. For other native platforms, download the new package manually. Backups end in .nexus and contain private data. Never upload backups or signing material to GitHub.
 
+## Update announcement
+
+Use the [1.2.0 release notes](release-1.2.0.md) for the GitHub Release after verifying all downloads. The landing page includes a notice for returning users. Standalone installations have no central directory or mailing list. Linux checks require an opted-in feed. Older offline installations cannot receive a broadcast. Existing web installations update on the same origin after all clients close. Never force a reload during editing.
+
 ## Maintainer workflow
 
-1. Check the version in desktop/Cargo.toml, desktop/Cargo.lock, android/AndroidManifest.xml and the website. Bump Android versionCode for each new APK. Use the original private signing keys to maintain upgrade compatibility.
+1. Check the version in desktop/Cargo.toml, desktop/Cargo.lock, android/AndroidManifest.xml, scripts/build-site, site/index.html and site/platforms.js. Bump Android versionCode for each new APK. Use the original private signing keys to maintain upgrade compatibility.
 2. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` and `pnpm e2e`. Use [desktop](desktop.md) and [Android](android.md) for local builds. Run the Desktop builds workflow on the release commit for the other native packages. Download the resulting artifacts and check their architecture and integrity. Put the Windows executable in the versioned release directory and run `makensis scripts/windows.nsi` with NSIS 3 to build the per-user installer. Check the version and paths in the NSIS script when bumping releases.
 3. Run `scripts/build-site`. The landing page and app are generated in dist/pages. Serve this directory locally, then run `node scripts/test-portable.mjs http://localhost:PORT/app/` using the local port. Zip the contents of dist/portable for independent hosting.
 4. Collect the native downloads, linux.json, signed Linux update and web ZIP in dist/releases/vVERSION. Compute SHA256SUMS in that folder. Publish only the reviewed files to the matching GitHub Release. Verify the public downloads against their hashes.
-5. After validating release links, run `scripts/publish-site` with Git push access. GitHub Pages serves the gh-pages branch root. The publish script commits only dist/pages in a separate Git index. Verify the public page, demo and offline installation again.
+5. Rebuild the download manifest with `scripts/build-site --reuse-assets` after adding the last package. Verify each platform in the resulting page. After validating release links, run `scripts/publish-site` with Git push access. GitHub Pages serves the gh-pages branch root. The publish script commits only dist/pages in a separate Git index. Verify the public page, demo and offline installation again.
 
 Public availability does not imply an independent security audit. Use the fictional demo to evaluate the app and test recovery before relying on it.

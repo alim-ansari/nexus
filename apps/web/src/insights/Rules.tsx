@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { triggers, effects } from "../../../../packages/schemas/actions";
 import { item } from "../../../../packages/schemas";
 import type { Currency } from "../../../../packages/schemas/finance";
@@ -18,6 +18,8 @@ export default function Rules({
   save: (r: Rule, e?: Entry) => void;
   busy: boolean;
 }) {
+  const editor = useRef<HTMLDetailsElement>(null);
+  const rules = active(items, "rule");
   const [r, set] = useState(blankRule);
   const [current, edit] = useState<Entry>();
   const [error, report] = useState("");
@@ -59,7 +61,7 @@ export default function Rules({
         enabled them. Saving edits pauses the rule. Times are local. Financial
         conditions use the current default currency.
       </p>
-      {active(items, "rule").map((e) => (
+      {rules.map((e) => (
         <div key={e.local.id} className="db-card">
           <strong>{e.value.title}</strong>
           <p>
@@ -96,6 +98,10 @@ export default function Rules({
             )}
             <button
               onClick={() => {
+                if (editor.current) {
+                  editor.current.open = true;
+                  editor.current.scrollIntoView({ block: "start" });
+                }
                 edit(e);
                 set(e.value);
                 report("");
@@ -114,8 +120,12 @@ export default function Rules({
           </div>
         </div>
       ))}
-      <div className="box">
-        <h3>{current ? "Edit rule" : "New rule"}</h3>
+      <details
+        className="box options rule-editor"
+        ref={editor}
+        open={!!current || !rules.length}
+      >
+        <summary>{current ? "Edit rule" : "New rule"}</summary>
         <label>
           Rule name
           <input
@@ -286,7 +296,7 @@ export default function Rules({
             </button>
           )}
         </div>
-      </div>
+      </details>
       <h3>Run history</h3>
       {active(items, "activity")
         .filter((e) => e.value.origin === "Automation")

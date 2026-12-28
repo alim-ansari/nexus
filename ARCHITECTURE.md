@@ -23,7 +23,7 @@ Users have a unique normalised email, opaque vault UUID, Argon2id login hash and
 Dexie stores the latest local envelope and queued operations together. Each save extends a known revision. A per-vault browser lock serialises sync. Upload in revision order. The server allocates the next owner cursor by unique insert and retries contention. Replays return the original acknowledgement. Pull ordered pages after the last committed cursor on startup, reconnect, live signal and periodically. Apply changes and advance cursor atomically. A competing branch blocks uploads for that record. Preserve local and remote versions for explicit resolution. Deletion is a sealed tombstone. See SECURITY.md for trust boundaries.
 
 ## Interface and tests
-Use Inter, muted paper surfaces, dark pine accents, clear focus rings and system-aware colour tokens. Stack controls on phones. Hide unimplemented domains. Unit test cryptographic boundaries, exercise the HTTP protocol with isolated MongoDB, and test the built service worker and independent browser contexts using Playwright.
+The web and offline entry points share local Inter fonts, neutral surfaces, focus rings and system-aware colour tokens. Indigo is the default accent. Saved Pine, Blue and Plum preferences take precedence. The [interface notes](docs/interface.md) cover responsive layout and local assets. Hide unimplemented domains. Unit test cryptographic boundaries, exercise the HTTP protocol with isolated MongoDB, and test the built service worker and independent browser contexts using Playwright.
 
 ## Phase 1 scope
 
@@ -75,7 +75,7 @@ Body, Career, Deen and Life share the collection engine. The catalog supplies de
 
 ## Phases 9 and 10 · Assistant and automations
 
-The English command parser produces typed proposals. Search and briefing queries read local data. Explicitly approved mutations pass through domain validation and a revision check. Dexie commits the batch, encrypted activity and queue entries together. The sync protocol delivers individual records, so another client can see a partial batch during transfer. Conflicts still require user review. The optional local model and voice adapters have no direct mutation interface.
+The English command parser produces typed proposals. Search and briefing queries read local data. Explicitly approved mutations pass through domain validation and a revision check. Dexie commits the batch, encrypted activity and queue entries together. The sync protocol delivers individual records, so another client can see a partial batch during transfer. Conflicts still require user review. Dictation passes a single editable transcript to the same local English parser as typed input. The browser adapter requires local recognition and requests a speech pack only after a user action. The Android bridge uses an on-device recognizer on API 31+ and ties its lifecycle to a single session. There is no remote speech fallback. Shared Zod schemas constrain intents. Task and note changes use normalized full titles, reject ambiguous targets and preserve note versions. Spoken results can generate a preview only.
 
 An enabled rule belongs to a device. The unlocked workspace evaluates rules while idle, using stable occurrence IDs to suppress repeats. Restored rules start paused. The activity log and generated items sync like other records. Insights computes range comparisons and drilldowns locally. Postponement counts use cumulative counts on tasks updated in the range.
 

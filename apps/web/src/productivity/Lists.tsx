@@ -1,3 +1,4 @@
+import { Filters } from "../controls";
 import { Wallet } from "lucide-react";
 import { Database, Table2 } from "lucide-react";
 import {
@@ -20,6 +21,8 @@ import {
 import { useState, useDeferredValue, useMemo } from "react";
 import {
   ArrowRight,
+  ChevronRight,
+  Flag,
   Bell,
   Check,
   Circle,
@@ -34,7 +37,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { active, schedule, success } from "../planning/engine";
-import { addDays, startOfDay, format, parseISO } from "date-fns";
+import { addDays, startOfDay, startOfWeek, format, parseISO } from "date-fns";
 import type { Entry } from "../store";
 import {
   day,
@@ -86,10 +89,12 @@ export function Rows({
   entries,
   actions,
   alerts = false,
+  compact = false,
 }: {
   entries: Entry[];
   actions: Actions;
   alerts?: boolean;
+  compact?: boolean;
 }) {
   const { open, toggle, now, busy, alarm } = actions;
   const [limit, more] = useState(80);
@@ -121,7 +126,7 @@ export function Rows({
               <span className={task?.completed ? "title done" : "title"}>
                 {n?.title ?? "Deleted locally"}
               </span>
-              {n?.kind !== "flashcard" && n?.body && (
+              {(!compact || !task) && n?.kind !== "flashcard" && n?.body && (
                 <span className="preview">{n.body}</span>
               )}
               {n && (
@@ -133,16 +138,22 @@ export function Rows({
                         <span
                           className={task.priority === "High" ? "danger" : ""}
                         >
-                          {task.priority} priority
+                          <Flag size={12} />
+                          {task.priority}
+                          {!compact && " priority"}
                         </span>
                       )}
                       {task.completed ? (
                         <span>Completed {when(task.completed)}</span>
                       ) : (
                         <span className={overdue ? "danger" : ""}>
+                          <CalendarDays size={13} />
                           {task.due
                             ? (overdue ? "Overdue · " : "Due ") +
-                              format(parseISO(task.due), "MMM d, yyyy")
+                              format(
+                                parseISO(task.due),
+                                compact ? "MMM d" : "MMM d, yyyy",
+                              )
                             : "Unscheduled"}
                         </span>
                       )}
@@ -162,8 +173,10 @@ export function Rows({
                       {when(n.remindAt)}
                     </span>
                   )}
-                  {n.tags.map((t) => (
-                    <span key={t}>#{t}</span>
+                  {(compact ? n.tags.slice(0, 1) : n.tags).map((t) => (
+                    <span className="tag" key={t}>
+                      #{t}
+                    </span>
                   ))}
                 </small>
               )}
@@ -281,7 +294,48 @@ export function SearchPanel({
           }}
         />
       </div>
-      <div className="db db-line">
+      <div className="db db-line search-options">
+        <label>
+          Search in
+          <select
+            value={scope}
+            onChange={(e) => {
+              setScope(e.target.value as typeof scope);
+              move(0);
+            }}
+          >
+            {(
+              [
+                "all",
+                "task",
+                "note",
+                "inbox",
+                "event",
+                "project",
+                "goal",
+                "habit",
+                "routine",
+                "focus",
+                "journal",
+                "article",
+                "course",
+                "book",
+                "flashcard",
+                "idea",
+                "principle",
+                "database",
+                "finance",
+                "activity",
+                "rule",
+                "row",
+              ] as const
+            ).map((k) => (
+              <option key={k} value={k}>
+                {k === "all" ? "All types" : names[k]}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Modified on
           <input
@@ -326,45 +380,6 @@ export function SearchPanel({
           Enter opens {found[cursor].value?.title} · Use ↑ ↓ to choose
         </p>
       )}
-      <div className="filters">
-        {(
-          [
-            "all",
-            "task",
-            "note",
-            "inbox",
-            "event",
-            "project",
-            "goal",
-            "habit",
-            "routine",
-            "focus",
-            "journal",
-            "article",
-            "course",
-            "book",
-            "flashcard",
-            "idea",
-            "principle",
-            "database",
-            "finance",
-            "activity",
-            "rule",
-            "row",
-          ] as const
-        ).map((k) => (
-          <button
-            key={k}
-            aria-pressed={scope === k}
-            onClick={() => {
-              setScope(k);
-              move(0);
-            }}
-          >
-            {k === "all" ? "All" : names[k]}
-          </button>
-        ))}
-      </div>
       <p className="help">
         {q || scope !== "all" ? found.length + " results" : "Recently updated"}{" "}
         · Includes archived items
@@ -417,7 +432,7 @@ export function Collection({
         </p>
       )}
       {view === "task" && (
-        <div className="filters">
+        <Filters value={group}>
           {groups.map((g) => (
             <button
               key={g}
@@ -427,7 +442,7 @@ export function Collection({
               {g}
             </button>
           ))}
-        </div>
+        </Filters>
       )}
       {(filtered.length > 0 || q) && (
         <div className="input flex gap-2 items-center mb-5">
@@ -471,9 +486,88 @@ export function Collection({
     </>
   );
 }
-const widgets = ["task", "reminders", "inbox", "note"] as const;
+const widgets = ["task", "planner", "reminders", "inbox", "note"] as const;
 type Widget = (typeof widgets)[number];
-export function Home({ items, actions, owner }: ListProps & { owner: string }) {
+function Agenda({
+  items,
+  actions,
+  plan,
+}: ListProps & { plan: (date: string) => void }) {
+  const { now } = actions;
+  const today = day(now);
+  const [picked, select] = useState<string>();
+  const monday = startOfWeek(now, { weekStartsOn: 1 });
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const selected = dates.find((d) => day(d) === picked) ?? startOfDay(now);
+  const date = day(selected);
+  const slots = schedule(items, +selected, +addDays(selected, 1)).filter(
+    (s) => date !== today || s.end > now,
+  );
+  return (
+    <section className="box agenda">
+      <button className="widget-heading" onClick={() => plan(date)}>
+        <CalendarDays />
+        {date === today
+          ? "Today’s schedule"
+          : format(selected, "EEEE") + "’s schedule"}
+        <ArrowRight className="ml-auto" size={17} />
+      </button>
+      <div className="week">
+        {dates.map((d) => (
+          <button
+            key={day(d)}
+            title={format(d, "EEEE, MMMM d")}
+            aria-current={day(d) === today ? "date" : undefined}
+            aria-pressed={day(d) === date}
+            onClick={() => select(day(d))}
+          >
+            <span aria-hidden>{format(d, "EEEEE")}</span>
+            <strong aria-hidden>{format(d, "d")}</strong>
+            <span className="sr-only">
+              {format(d, "EEEEE d · EEEE, MMMM d")}
+            </span>
+          </button>
+        ))}
+      </div>
+      {slots.length ? (
+        slots.slice(0, 2).map((s) => (
+          <button
+            key={s.entry.local.id + "-" + s.start}
+            className="appointment"
+            onClick={() => actions.open(s.entry)}
+          >
+            <span>
+              {s.entry.value.allDay ? "All day" : format(s.start, "h:mm a")}
+            </span>
+            <strong className="truncate">{s.entry.value.title}</strong>
+          </button>
+        ))
+      ) : (
+        <div className="free-day">
+          <p>
+            {date === today ? "No more events today." : "No events scheduled."}
+          </p>
+          <button onClick={() => plan(date)}>
+            Open planner <ChevronRight size={15} />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+export function Home({
+  items,
+  actions,
+  owner,
+  plan,
+  showPlan,
+  children,
+}: ListProps & {
+  owner: string;
+  plan: (date: string) => void;
+  showPlan: boolean;
+  children: React.ReactNode;
+}) {
   const { now, go, add } = actions;
   const [config, setConfig] = useState(false);
   const key = "layout-" + owner;
@@ -489,6 +583,7 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
           ),
         );
   });
+  const enabled = (k: Widget) => k !== "planner" || showPlan;
   const hour = new Date(now).getHours();
   const open = tasks(items, "Open", now);
   const urgent = open.filter(
@@ -496,9 +591,6 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
   );
   const pending = reminders(items);
   const date = startOfDay(now);
-  const agenda = schedule(items, +date, +addDays(date, 1)).filter(
-    (s) => s.end > now,
-  );
   const habits = active(items, "habit").filter(
     (h) => h.value.days.includes(date.getDay()) && h.value.startDay <= day(now),
   );
@@ -515,9 +607,11 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
   };
   return (
     <>
-      <div className="welcome">
-        <p>
-          {format(now, "EEEE, MMMM d")} · {format(now, "h:mm a")}
+      <section className="welcome">
+        <p className="date-stamp">
+          <CalendarDays size={16} />
+          {format(now, "EEEE, MMMM d")}{" "}
+          <span className="time">· {format(now, "h:mm a")}</span>
         </p>
         <h2>
           Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}
@@ -529,17 +623,25 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
               " due today or overdue."
             : "No tasks due today or overdue."}
         </p>
-      </div>
-      <div className="launch">
-        {(["task", "note", "inbox"] as const).map((k) => {
-          const Icon = icons[k];
-          return (
-            <button key={k} onClick={() => add(k)}>
-              <Icon size={18} />
-              New {labels[k]}
-            </button>
-          );
-        })}
+        <div className="launch">
+          {(["task", "note", "inbox"] as const).map((k) => {
+            const Icon = icons[k];
+            return (
+              <button key={k} onClick={() => add(k)}>
+                <Icon size={17} />
+                New {labels[k]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <div className="overview">
+        <h3>Overview</h3>
+        {showPlan && habits.length > 0 && (
+          <button className="habit-count" onClick={() => go("habit")}>
+            <Repeat size={15} /> Habits today · {finished}/{habits.length}
+          </button>
+        )}
         <button
           className="icon"
           aria-label="Customize dashboard"
@@ -557,7 +659,7 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
             it to the end.
           </p>
           <div className="filters">
-            {widgets.map((w) => (
+            {widgets.filter(enabled).map((w) => (
               <button
                 key={w}
                 aria-pressed={visible.includes(w)}
@@ -569,7 +671,7 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
                   setVisible(next);
                 }}
               >
-                {names[w]}
+                {w === "planner" ? "Schedule" : names[w]}
               </button>
             ))}
             <button
@@ -583,31 +685,16 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
           </div>
         </>
       )}
-      {(!!agenda.length || !!habits.length) && (
-        <div className="today-strip">
-          {agenda.length > 0 && (
-            <button onClick={() => actions.open(agenda[0].entry)}>
-              <CalendarDays size={18} />
-              {agenda[0].entry.value.allDay
-                ? "All day"
-                : format(agenda[0].start, "HH:mm")}{" "}
-              · {agenda[0].entry.value.title}
-            </button>
-          )}
-          {habits.length > 0 && (
-            <button onClick={() => go("habit")}>
-              <Repeat size={18} />
-              Habits today · {finished}/{habits.length}
-            </button>
-          )}
-        </div>
-      )}
       <div className="widgets">
-        {visible.map((k) => {
+        {visible.filter(enabled).map((k) => {
+          if (k === "planner")
+            return (
+              <Agenda key={k} items={items} actions={actions} plan={plan} />
+            );
           const list = lists[k],
             Icon = icons[k];
           return (
-            <section className="box" key={k}>
+            <section key={k} className="box" data-widget={k}>
               <button className="widget-heading" onClick={() => go(k)}>
                 <Icon size={19} />
                 {k === "task"
@@ -619,22 +706,30 @@ export function Home({ items, actions, owner }: ListProps & { owner: string }) {
                 <ArrowRight className="ml-auto" size={17} />
               </button>
               {list.length ? (
-                <Rows actions={actions} entries={list.slice(0, 3)} />
+                <Rows compact actions={actions} entries={list.slice(0, 3)} />
               ) : (
-                <p className="quiet">
-                  {
+                <div className="widget-empty">
+                  <Icon aria-hidden size={27} />
+                  <p>
                     {
-                      task: "No open tasks.",
-                      note: "Your saved notes will appear here.",
-                      inbox: "Nothing waiting to be sorted.",
-                      reminders: "No upcoming reminders.",
-                    }[k]
-                  }
-                </p>
+                      {
+                        task: "No open tasks.",
+                        note: "Your saved notes will appear here.",
+                        inbox: "Nothing waiting to be sorted.",
+                        reminders: "No upcoming reminders.",
+                      }[k]
+                    }
+                  </p>
+                  <button onClick={() => (k === "reminders" ? go(k) : add(k))}>
+                    {k === "reminders" ? "View reminders" : "Add " + labels[k]}
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
               )}
             </section>
           );
         })}
+        {children}
       </div>
     </>
   );

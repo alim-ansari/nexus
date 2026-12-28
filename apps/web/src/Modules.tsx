@@ -1,3 +1,4 @@
+import { PanelsTopLeft } from "lucide-react";
 import { useState } from "react";
 import {
   sections,
@@ -41,7 +42,10 @@ export function Modules({
     ));
   return (
     <details className="box db">
-      <summary>Navigation and modules</summary>
+      <summary>
+        <PanelsTopLeft size={18} />
+        Navigation and modules
+      </summary>
       <p>
         These settings apply on this device. Hiding a shortcut preserves its
         data. Pin custom sections from Edit database.

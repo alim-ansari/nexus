@@ -1,5 +1,5 @@
 const available = new Set(window.nexusDownloads ?? []);
-const base = "https://github.com/alim-ansari/nexus/releases/download/v1.1.0/";
+const base = "https://github.com/alim-ansari/nexus/releases/download/v1.2.0/";
 const devices = {
   Windows: {
     icon: "M3 4h8v8H3z M13 4h8v8h-8z M3 14h8v8H3z M13 14h8v8h-8z",
@@ -26,7 +26,10 @@ const devices = {
     title: "Linux · x86-64",
     steps:
       "For Ubuntu 24.04 and Linux Mint 22 with WebKitGTK 4.1. Extract the archive and run NEXUS, or run ./install in the extracted folder to add it to your applications menu.",
-    links: [["Download .tar.gz", "NEXUS-linux-x86_64.tar.gz"]],
+    links: [
+      ["New install", "NEXUS-linux-x86_64.tar.gz"],
+      ["Signed update", "NEXUS-linux.nexus-update"],
+    ],
   },
   Android: {
     icon: "M3 17a9 9 0 0 1 18 0H3Z M7 9 5 5m12 4 2-4 M8 13h.3m7.4 0h.3 M6 20h12",
@@ -62,7 +65,7 @@ function select(name) {
   if (!files.length) {
     document.querySelector("#target").textContent = name + " · Web app";
     document.querySelector("#steps").textContent =
-      "The native download is being prepared. You can install the offline web app from your browser now.";
+      "This native update is still being prepared. Keep your current installation. The web app uses a separate vault.";
     const a = document.createElement("a");
     a.className = "button";
     a.href = "./app/";

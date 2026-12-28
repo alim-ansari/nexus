@@ -84,16 +84,14 @@ export default function Capture({
           />
         </label>
       </div>
-      <button disabled={busy || !text.trim()} className="primary w-full mt-4">
-        Save capture
-      </button>
-      <button
-        type="button"
-        className="secondary mt-2"
-        onClick={() => ask(text)}
-      >
-        Ask assistant
-      </button>
+      <div className="actions">
+        <button disabled={busy || !text.trim()} className="primary">
+          Save capture
+        </button>
+        <button type="button" className="secondary" onClick={() => ask(text)}>
+          Ask assistant
+        </button>
+      </div>
     </form>
   );
 }

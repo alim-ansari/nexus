@@ -33,11 +33,12 @@ try {
     await page.locator("input[name=" + name + "]").fill(password);
   await click("Create workspace");
   await click("I saved my key");
-  await page.getByText("New note", { exact: true }).first().waitFor();
+  await page.getByRole("button", { name: "New task", exact: true }).waitFor();
   await page.reload();
   await page.locator("input[name=pass]").fill(password);
   await click("Unlock vault");
-  await click("On this device");
+  await click("Open menu");
+  await click("Settings");
   await click("Back up here");
   await click("Browse device backups");
   await page.locator("select[name=copy]").waitFor();

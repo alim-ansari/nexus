@@ -6,6 +6,7 @@ import android.hardware.biometrics.*;
 import android.net.Uri;
 import android.os.*;
 import android.security.keystore.*;
+import android.speech.*;
 import android.util.*;
 import android.util.Base64;
 import android.view.*;
@@ -105,7 +106,100 @@ public final class Main extends Activity {
             });
         }
     }
+    private static final int AUDIO_REQUEST = 73;
+    private Dictation speech;
+    private boolean foreground;
+
+    @Override protected void onStart() {
+        super.onStart();
+        foreground=true;
+    }
+    @Override protected void onStop() {
+        foreground=false;
+        if(speech!=null) speech.close("",null);
+        super.onStop();
+    }
+    private boolean speechAvailable() {
+        try {
+            return Build.VERSION.SDK_INT>=31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this);
+        } catch(RuntimeException unavailable) { return false; }
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
+        super.onRequestPermissionsResult(code,permissions,grants);
+        if(code!=AUDIO_REQUEST || speech==null || speech.engine!=null) return;
+        if(foreground && grants.length>0 && grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)
+            speech.start();
+        else speech.close(null,"Allow microphone access in Android settings or type a command.");
+    }
+    private void startSpeech(String id,String token,String lang) {
+        if(!foreground || speech!=null || !speechAvailable() || !lang.matches("en-[A-Za-z]{2}")) {
+            fail(id,"On-device speech is unavailable. Type a command.");
+            return;
+        }
+        speech=new Dictation(id,token,lang);
+        if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)
+            speech.start();
+        else try {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},AUDIO_REQUEST);
+        } catch(RuntimeException e) {
+            speech.close(null,"Could not request microphone permission.");
+        }
+    }
+    private final class Dictation implements RecognitionListener {
+        final String id,token,lang;
+        SpeechRecognizer engine;
+        final Runnable timeout=()->close(null,"Dictation timed out. Try again.");
+        Dictation(String id,String token,String lang) {
+            this.id=id;
+            this.token=token;
+            this.lang=lang;
+        }
+        void start() {
+            try {
+                engine=SpeechRecognizer.createOnDeviceSpeechRecognizer(Main.this);
+                engine.setRecognitionListener(this);
+                web.postDelayed(timeout,45000);
+                engine.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE,lang)
+                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true)
+                    .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1));
+            } catch(RuntimeException e) { close(null,"Could not start offline dictation."); }
+        }
+        void finish() {
+            if(engine==null) { close("",null); return; }
+            try { engine.stopListening(); }
+            catch(RuntimeException e) { close(null,"Could not finish dictation."); }
+        }
+        void close(String text,String error) {
+            if(speech!=this) return;
+            speech=null;
+            web.removeCallbacks(timeout);
+            if(engine!=null) {
+                try { engine.destroy(); } catch(RuntimeException ignored) {}
+            }
+            if(error==null) done(id,text);
+            else fail(id,error);
+        }
+        public void onResults(Bundle result) {
+            List<String> words=result.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            close(words==null || words.isEmpty()?"":words.get(0),null);
+        }
+        public void onError(int code) {
+            close(null,code==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || code==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+                ?"Check Android’s offline English speech settings or type a command."
+                :"Could not transcribe. Try again or type a command.");
+        }
+        public void onBeginningOfSpeech() {}
+        public void onBufferReceived(byte[] data) {}
+        public void onEndOfSpeech() {}
+        public void onEvent(int type,Bundle data) {}
+        public void onPartialResults(Bundle data) {}
+        public void onReadyForSpeech(Bundle data) {}
+        public void onRmsChanged(float db) {}
+    }
     @Override protected void onDestroy() {
+        if(speech!=null) speech.close("",null);
         if(pending!=null) pending.cancel();
         web.removeJavascriptInterface("NexusAndroid");
         web.destroy();
@@ -142,6 +236,23 @@ public final class Main extends Activity {
     }
     private void handle(String id,String method,JSONObject a) throws Exception {
         switch(method) {
+            case "speech_status":
+                runOnUiThread(()->done(id,speechAvailable())); break;
+            case "speech_start": {
+                String token=a.getString("token"), lang=a.getString("lang");
+                runOnUiThread(()->startSpeech(id,token,lang)); break;
+            }
+            case "speech_finish": case "speech_cancel": {
+                String token=a.getString("token");
+                runOnUiThread(()->{
+                    if(speech!=null && token.equals(speech.token)) {
+                        if(method.equals("speech_finish")) speech.finish();
+                        else speech.close("",null);
+                    }
+                    done(id,null);
+                });
+                break;
+            }
             case "profile":
                 done(id,file("profile").getBaseFile().exists()?read("profile"):null); break;
             case "create_profile":

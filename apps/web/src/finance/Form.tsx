@@ -212,26 +212,29 @@ export function Form({
             </button>
           </>
         )}
-        {!id || !tx.receipt ? (
-          <Attachment
-            name="Receipt"
-            vault={vault}
-            value={tx.receipt ?? undefined}
-            loading={(n) => load((old) => old + n)}
-            set={(file) =>
-              change({ ...tx, receipt: isFile(file) ? file : null })
-            }
-          />
-        ) : (
-          <Attachment
-            name="Original receipt"
-            vault={vault}
-            value={tx.receipt}
-            readOnly
-            loading={() => {}}
-            set={() => {}}
-          />
-        )}
+        <details open={!!tx.receipt}>
+          <summary>Receipt</summary>
+          {!id || !tx.receipt ? (
+            <Attachment
+              name="Receipt"
+              vault={vault}
+              value={tx.receipt ?? undefined}
+              loading={(n) => load((old) => old + n)}
+              set={(file) =>
+                change({ ...tx, receipt: isFile(file) ? file : null })
+              }
+            />
+          ) : (
+            <Attachment
+              name="Original receipt"
+              vault={vault}
+              value={tx.receipt}
+              readOnly
+              loading={() => {}}
+              set={() => {}}
+            />
+          )}
+        </details>
         {tx.history.length > 0 && (
           <details>
             <summary>Correction history ({tx.history.length})</summary>
@@ -462,15 +465,18 @@ export function Form({
         />
       </label>
       {fields()}
-      <label>
-        Description
-        <textarea
-          rows={2}
-          maxLength={2000}
-          value={v.body}
-          onChange={(e) => set({ ...v, body: e.target.value })}
-        />
-      </label>
+      <details open={!!initial.body}>
+        <summary>Description</summary>
+        <label>
+          Description
+          <textarea
+            rows={2}
+            maxLength={2000}
+            value={v.body}
+            onChange={(e) => set({ ...v, body: e.target.value })}
+          />
+        </label>
+      </details>
       {d.type !== "Transaction" && id && (
         <label>
           <input

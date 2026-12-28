@@ -22,7 +22,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "@wllama/wllama": "^4.1.0",
     "chrono-node": "^2.10.3",
     "csv-parse": "^7.0.3",
     "date-fns": "^4.4.0",

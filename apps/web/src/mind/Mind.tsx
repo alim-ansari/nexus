@@ -1,3 +1,4 @@
+import { Filters } from "../controls";
 import { useState } from "react";
 import {
   addMonths,
@@ -118,7 +119,7 @@ export default function MindSpace(p: MindProps) {
         </button>
       </div>
       {view !== "note" && (
-        <div className="filters">
+        <Filters value={view}>
           {(Object.keys(mind) as Mind[]).map((k) => (
             <button
               key={k}
@@ -128,7 +129,7 @@ export default function MindSpace(p: MindProps) {
               {names[k]}
             </button>
           ))}
-        </div>
+        </Filters>
       )}
       <div className="mindfilters">
         <div className="input flex gap-2 items-center">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Eye,
   EyeOff,
@@ -86,6 +86,39 @@ export function Field({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+// Keep the active filter visible on narrow screens without moving the page.
+export function Filters({
+  value,
+  children,
+}: {
+  value: string;
+  children: React.ReactNode;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = track.current;
+    const selected = bar?.querySelector<HTMLButtonElement>(
+      '[aria-pressed="true"]',
+    );
+    if (!bar || !selected) return;
+    const reveal = () => {
+      const start = selected.offsetLeft,
+        end = start + selected.offsetWidth;
+      if (start < bar.scrollLeft || end > bar.scrollLeft + bar.clientWidth)
+        bar.scrollLeft = start - (bar.clientWidth - selected.offsetWidth) / 2;
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(bar);
+    observer.observe(selected);
+    return () => observer.disconnect();
+  }, [value]);
+  return (
+    <div className="filters tabs" ref={track}>
+      {children}
     </div>
   );
 }

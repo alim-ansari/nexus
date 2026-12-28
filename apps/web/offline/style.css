@@ -1,4 +1,4 @@
-.offline .access {
+.gate.offline .access {
   padding-block: 84px;
 }
 .offline .panel .primary {
@@ -63,4 +63,15 @@
   .compare > div {
     grid-template-columns: 1fr;
   }
+}
+@media (max-width: 760px) {
+  .gate.offline .access {
+    padding-top: 130px;
+  }
+}
+.offline .panel .grid .primary {
+  margin-top: 0;
+}
+.offline .panel .grid button {
+  min-height: 46px;
 }

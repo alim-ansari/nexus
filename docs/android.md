@@ -1,4 +1,4 @@
-# NEXUS for Android 1.1
+# NEXUS for Android 1.2
 
 Install `dist/NEXUS-android.apk` on Android 11 or newer with a current Android System WebView. Transfer the APK to your phone, open it in Files and approve installation for that source if Android asks. You can turn that permission off afterward. Future releases need the same Android signing key and a higher version code. Install over the existing app to retain the vault.
 
@@ -9,6 +9,10 @@ Choose **Create workspace**, enter a name or nickname and choose a password or p
 For biometric unlock, first register a fingerprint in Android settings. Unlock NEXUS and go to **Settings → Device unlock**. Confirm your password and choose **Enable biometric unlock**. Follow the system prompt. Lock NEXUS and tap **Unlock with biometrics**. Android selects an available strong biometric, which may include face recognition. Anyone enrolled on the device can potentially unlock the vault. Disable the option in the same settings to remove the device key. A password change also removes it. If enrollment changes, use your password and set up biometrics again.
 
 Biometrics unlock the app on that device only. They cannot unlock a Linux computer or restore a backup. The APK has no Internet permission. It uses an encrypted archive in private app storage. Keep a separate copy before uninstalling, clearing app storage or switching devices. The activity blocks screenshots. Lock manually before handing someone your phone.
+
+## Assistant in 1.2
+
+On Android 12 or newer with an on-device speech recognizer, open **Assistant → Start dictation**. Grant microphone permission when prompted. Speak an English command such as “Add a task to buy milk tomorrow”. Check the transcript, edit it if necessary and confirm the preview to save. Cancelling, leaving the screen or backgrounding the app stops dictation. If no local recognizer is available, use the message box. Android 11 supports typed commands. Microphone permission is optional. The build has no Internet permission. The 1.1 APK predates this feature.
 
 ## Backups
 

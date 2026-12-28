@@ -1,3 +1,4 @@
+import { Filters } from "../controls";
 import "./styles.css";
 import { useState } from "react";
 import { Wallet, ArrowLeftRight, CalendarDays } from "lucide-react";
@@ -369,7 +370,7 @@ export default function Wealth({
       case "Overview":
         return (
           <>
-            <div className="db-grid">
+            <div className="db-grid balance-summary">
               <div className="db-card">
                 <Wallet />
                 <small>Net worth</small>
@@ -496,7 +497,7 @@ export default function Wealth({
         />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3">
+          <div className="area-head">
             <h2>Wealth</h2>
             <label>
               Default currency
@@ -520,13 +521,13 @@ export default function Wealth({
               relying on balances.
             </p>
           )}
-          <div className="filters mb-4">
+          <Filters value={tab}>
             {tabs.map((x) => (
               <button key={x} aria-pressed={tab === x} onClick={() => go(x)}>
                 {x}
               </button>
             ))}
-          </div>
+          </Filters>
           {!accounts.length && (
             <p className="help">
               Start with an account in {currency}. Never enter banking

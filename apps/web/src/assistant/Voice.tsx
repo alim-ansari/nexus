@@ -1,43 +1,152 @@
 import { useEffect, useState, useRef } from "react";
-type Recognizer = {
-  processLocally: boolean;
-  lang: string;
-  onresult: (e: {
-    results: ArrayLike<ArrayLike<{ transcript: string }>>;
-  }) => void;
-  onend: () => void;
-  onerror: () => void;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-};
-type Speech = {
-  new (): Recognizer;
-  available?: (args: {
-    langs: string[];
-    processLocally: true;
-  }) => Promise<string>;
-};
-const browser = window as Window & {
-  SpeechRecognition?: Speech;
-  webkitSpeechRecognition?: Speech;
-};
-const Recognition =
-  browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+import { Mic, Square, Download, Volume2 } from "lucide-react";
+import { support, listen, install, type Support, type Session } from "./speech";
+
 export function Voice({
   append,
-  response,
+  onText,
+  onListening,
+  listening,
 }: {
-  append: (text: string) => void;
-  response: string;
+  onText: (s: string) => void;
+  onListening: (v: boolean) => void;
+  append: boolean;
+  listening: boolean;
 }) {
-  const [lang, language] = useState("en-IN");
+  const [mode, setMode] = useState<Support | null>();
+  const [message, report] = useState("");
+  const [installing, wait] = useState(false);
+  const current = useRef<Session | null>(null);
+  function cancel() {
+    const session = current.current;
+    current.current = null;
+    onListening(false);
+    session?.cancel();
+  }
+  useEffect(() => {
+    let active = true;
+    function check() {
+      if (document.hidden) {
+        const session = current.current;
+        current.current = null;
+        onListening(false);
+        session?.cancel();
+      } else
+        void support()
+          .catch(() => null)
+          .then((value) => {
+            if (active) setMode(value);
+          });
+    }
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", check);
+      const session = current.current;
+      current.current = null;
+      session?.cancel();
+    };
+  }, [onListening]);
+  async function enable(lang: string) {
+    report("");
+    wait(true);
+    try {
+      if (!(await install(lang))) throw Error();
+      setMode(await support());
+    } catch {
+      report(
+        "Speech setup failed. Check your browser’s language settings or type a command.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  async function talk(lang: string) {
+    report("");
+    window.speechSynthesis?.cancel();
+    let session: Session | undefined;
+    try {
+      session = listen(lang);
+      current.current = session;
+      onListening(true);
+      const text = (await session.result).trim().replace(/[\r\n]+/g, " ");
+      if (current.current !== session) return;
+      if (text) onText(text);
+      else report("No speech detected. Please try again.");
+    } catch (err) {
+      if (!session || current.current === session)
+        report(
+          err instanceof Error && err.message
+            ? err.message
+            : "Check microphone access or type a command.",
+        );
+    } finally {
+      if (current.current === session) {
+        current.current = null;
+        onListening(false);
+      }
+    }
+  }
+  return (
+    <div className="dictate">
+      {listening ? (
+        <>
+          <span role="status">
+            <Mic size={18} /> Listening…
+          </span>
+          <button
+            className="secondary"
+            onClick={() => current.current?.finish()}
+          >
+            <Square size={14} /> Finish
+          </button>
+          <button onClick={cancel}>Cancel</button>
+        </>
+      ) : mode?.state === "ready" ? (
+        <button className="secondary" onClick={() => talk(mode.lang)}>
+          <Mic size={17} />{" "}
+          {append ? "Dictate another line" : "Start dictation"}
+        </button>
+      ) : mode?.state === "download" ? (
+        <>
+          <button
+            className="secondary"
+            disabled={installing}
+            onClick={() => enable(mode.lang)}
+          >
+            <Download size={16} />
+            {installing ? "Setting up…" : "Enable dictation"}
+          </button>
+          <small>Downloads offline speech ({mode.lang}).</small>
+        </>
+      ) : mode?.state === "downloading" ? (
+        <button
+          className="secondary"
+          onClick={() =>
+            support()
+              .then(setMode)
+              .catch(() => setMode(null))
+          }
+        >
+          Check speech download
+        </button>
+      ) : mode === null ? (
+        <small>
+          On-device speech is unavailable here. Type or use offline keyboard
+          dictation.
+        </small>
+      ) : null}
+      {message && <small role="status">{message}</small>}
+    </div>
+  );
+}
+
+export function Playback({ response }: { response: string }) {
   const [rate, speed] = useState(1);
   const [voice, choose] = useState("");
   const [voices, list] = useState<SpeechSynthesisVoice[]>([]);
   const [message, report] = useState("");
-  const [listening, record] = useState(false);
-  const current = useRef<Recognizer | null>(null);
   const synth = window.speechSynthesis;
   useEffect(() => {
     function update() {
@@ -46,116 +155,36 @@ export function Voice({
     update();
     synth?.addEventListener("voiceschanged", update);
     return () => {
-      const old = current.current;
-      current.current = null;
-      old?.abort();
       synth?.cancel();
       synth?.removeEventListener("voiceschanged", update);
     };
   }, [synth]);
-  async function talk() {
-    report("");
-    try {
-      if (!Recognition?.available) throw Error();
-      const r = new Recognition();
-      if (!("processLocally" in r)) throw Error();
-      r.processLocally = true;
-      r.lang = lang;
-      current.current = r;
-      if (
-        (await Recognition.available({
-          langs: [lang],
-          processLocally: true,
-        })) !== "available"
-      )
-        throw Error();
-      if (current.current !== r) return;
-      r.onresult = (e) => {
-        if (current.current === r) append(e.results[0][0].transcript);
-      };
-      r.onend = () => {
-        if (current.current === r) {
-          record(false);
-          current.current = null;
-        }
-      };
-      r.onerror = () => {
-        if (current.current === r)
-          report(
-            "Could not transcribe. Check microphone permission and local speech support.",
-          );
-      };
-      r.start();
-      record(true);
-    } catch {
-      current.current = null;
-      record(false);
-      report(
-        "Offline recognition unavailable. Install a local speech pack in your browser or use text.",
-      );
-    }
-  }
+  const selected =
+    voices.find((v) => v.voiceURI === voice) ??
+    voices.find((v) => v.lang === navigator.language) ??
+    voices.find((v) => v.lang.startsWith("en")) ??
+    voices[0];
+  if (!selected) return null;
   function speak() {
-    const selected =
-      voices.find((v) => v.voiceURI === voice) ??
-      voices.find((v) => v.lang === lang);
-    if (!selected?.localService) {
-      report("Choose an installed local voice.");
-      return;
-    }
     synth.cancel();
     const u = new SpeechSynthesisUtterance(response);
     u.voice = selected;
     u.lang = selected.lang;
     u.rate = rate;
     u.onerror = () => report("Speech stopped or unavailable.");
+    report("");
     synth.speak(u);
   }
   return (
     <details>
-      <summary>Voice and dictation</summary>
-      <div className="db-line">
-        <label>
-          Language
-          <input
-            list="speech-languages"
-            value={lang}
-            onChange={(e) => language(e.target.value)}
-          />
-        </label>
-        <datalist id="speech-languages">
-          {["en-IN", "hi-IN", "ur-PK", "en-US", "ur-IN"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </datalist>
-        {listening ? (
-          <>
-            <strong role="status">Recording</strong>
-            <button onClick={() => current.current?.stop()}>
-              Finish dictation
-            </button>
-            <button
-              onClick={() => {
-                const r = current.current;
-                current.current = null;
-                r?.abort();
-                record(false);
-              }}
-            >
-              Cancel recording
-            </button>
-          </>
-        ) : (
-          <button className="secondary" onClick={talk}>
-            Start dictation
-          </button>
-        )}
-      </div>
+      <summary>Read aloud</summary>
       <div className="db-line">
         <label>
           Local voice
-          <select value={voice} onChange={(e) => choose(e.target.value)}>
-            <option value="">Match language</option>
+          <select
+            value={selected.voiceURI}
+            onChange={(e) => choose(e.target.value)}
+          >
             {voices.map((v) => (
               <option key={v.voiceURI} value={v.voiceURI}>
                 {v.name}
@@ -174,12 +203,12 @@ export function Voice({
             onChange={(e) => speed(Number(e.target.value))}
           />
         </label>
-        <button disabled={!response} onClick={speak}>
-          Speak response
+        <button className="secondary" onClick={speak}>
+          <Volume2 size={16} /> Speak response
         </button>
-        <button onClick={() => synth?.cancel()}>Stop speaking</button>
+        <button onClick={() => synth.cancel()}>Stop speaking</button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <small role="status">{message}</small>}
     </details>
   );
 }

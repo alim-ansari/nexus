@@ -14,4 +14,4 @@ openssl pkeyutl -sign -rawin -inkey "$key" -in "$tmp/payload" -out "$tmp/signatu
 openssl pkey -in "$key" -pubout > "$tmp/pub"
 openssl pkeyutl -verify -rawin -pubin -inkey "$tmp/pub" -in "$tmp/payload" -sigfile "$tmp/signature"
 cat "$tmp/signature" "$tmp/payload" > dist/NEXUS-linux.nexus-update
-printf '{"version":"%s","notes":"NEXUS %s for Linux x86_64"}\n' "$version" "$version" > dist/linux.json
+printf '{"version":"%s","notes":"NEXUS %s for Linux x86_64. Updated workspace and Assistant. Export a backup before installing."}\n' "$version" "$version" > dist/linux.json

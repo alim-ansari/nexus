@@ -1,3 +1,4 @@
+import "./shell.css";
 import { isMind } from "./mind/engine";
 import { isWriting } from "../../../packages/schemas";
 import { defaults, Modules, titles } from "./Modules";
@@ -6,7 +7,8 @@ import "./databases/styles.css";
 import {
   ChartColumn,
   Workflow,
-  Bot,
+  Sparkles,
+  PanelLeft,
   MoonStar,
   BriefcaseBusiness,
   Backpack,
@@ -77,7 +79,7 @@ const links = {
   journal: Brain,
   finance: Wallet,
   body: HeartPulse,
-  activity: Bot,
+  activity: Sparkles,
   rule: Workflow,
   insights: ChartColumn,
   deen: MoonStar,
@@ -256,7 +258,9 @@ export default function Workspace({
   function go(v: View) {
     if (!leave()) return false;
     dirty.current = false;
+    window.scrollTo(0, 0);
     visited.current = true;
+    if (v !== "activity") seedText("");
     setView(v);
     setMenu(false);
     setDraft(undefined);
@@ -373,7 +377,7 @@ export default function Workspace({
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (e.key === "Escape" && !panel) {
-        if (menu) setMenu(false);
+        if (menu) closeMenu();
         else if (draft && !saving) go(view);
         return;
       }
@@ -398,27 +402,56 @@ export default function Workspace({
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, [menu, panel, draft, saving, view]);
-  const navigate = (v: keyof typeof links) => {
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 761px)");
+    const reset = () => setMenu(false);
+    desktop.addEventListener("change", reset);
+    return () => desktop.removeEventListener("change", reset);
+  }, []);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (menu) menuClose.current?.focus();
+  }, [menu]);
+  function closeMenu() {
+    setMenu(false);
+    requestAnimationFrame(() => menuToggle.current?.focus());
+  }
+  const navigate = (v: keyof typeof links, short = false) => {
     const Icon = links[v];
+    const current =
+      view === v ||
+      (v === "journal" && isMind(view)) ||
+      (v === "planner" && view in plans);
     return (
       <button
         key={v}
-        className={
-          view === v ||
-          (v === "journal" && isMind(view)) ||
-          (v === "planner" && view in plans)
-            ? "active"
-            : ""
+        aria-current={current ? "page" : undefined}
+        aria-label={
+          short && v === "note" ? (layout.names[v] ?? titles[v]) : undefined
         }
+        title={layout.names[v] ?? titles[v]}
         onClick={() => {
           if (go(v) && v === "database") select(undefined);
         }}
       >
         <Icon />
-        <span className="truncate">{layout.names[v] ?? titles[v]}</span>
+        <span className="truncate">
+          {layout.names[v] ?? (short && v === "note" ? "Notes" : titles[v])}
+        </span>
       </button>
     );
   };
+  const custom = layout.order.some((k, i) => defaults.order[i] !== k);
+  const groups = custom
+    ? [["Workspace", layout.order] as const]
+    : ([
+        ["Workspace", layout.order.slice(0, 5)],
+        ["Collections", layout.order.slice(5, 9)],
+        ["Tools", layout.order.slice(9, 12)],
+        ["Personal", layout.order.slice(12, 15)],
+        ["Manage", layout.order.slice(15, -1)],
+      ] as const);
   const mobile = (k: (typeof layout.mobile)[number]) =>
     k === "more" ? (
       <button key="more" onClick={() => setMenu(true)}>
@@ -426,23 +459,39 @@ export default function Workspace({
         More
       </button>
     ) : (
-      navigate(k)
+      navigate(k, true)
     );
   return (
     <div className={collapsed ? "workspace collapsed" : "workspace"}>
-      <aside className={menu ? "open" : ""}>
-        <div className="flex justify-between items-center">
+      {menu && (
+        <button
+          className="menu-shade"
+          aria-label="Dismiss navigation"
+          onClick={closeMenu}
+        />
+      )}
+      <aside id="sidebar" className={menu ? "open" : ""}>
+        <div className="side-head flex justify-between items-center">
           <Brand />
           <button
             className="mobile icon"
             aria-label="Close menu"
-            onClick={() => setMenu(false)}
+            ref={menuClose}
+            onClick={closeMenu}
           >
             <X />
           </button>
         </div>
         <nav>
-          {layout.order.filter((k) => !layout.hidden.includes(k)).map(navigate)}
+          {groups.map(([label, keys]) => {
+            const visible = keys.filter((k) => !layout.hidden.includes(k));
+            return visible.length ? (
+              <div key={label} className="nav-group">
+                <p>{label}</p>
+                {visible.map((k) => navigate(k))}
+              </div>
+            ) : null;
+          })}
           {active(items, "database").some((e) => e.value.pinned) && (
             <details open>
               <summary>Pinned</summary>
@@ -457,41 +506,48 @@ export default function Workspace({
             </details>
           )}
         </nav>
-        <div className="mt-auto mb-3 truncate">{user.email}</div>
-        <button
-          onClick={() => {
-            if (leave()) lock();
-          }}
-        >
-          <LockKeyhole />
-          Lock vault
-        </button>
-        {!desktopSettings && (
-          <button
-            onClick={() => {
-              if (leave()) {
-                setMenu(false);
-                act(logout);
-              }
-            }}
-          >
-            <LogOut />
-            Sign out
-          </button>
-        )}
+        {!custom && <div className="settings-link">{navigate("settings")}</div>}
+        <div className="account">
+          <span aria-hidden className="avatar">
+            {user.email.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="truncate" title={user.email}>
+            {user.email}
+          </span>
+          {!desktopSettings && (
+            <button
+              className="icon"
+              aria-label="Sign out"
+              title="Sign out"
+              onClick={() => {
+                if (leave()) {
+                  setMenu(false);
+                  act(logout);
+                }
+              }}
+            >
+              <LogOut size={17} />
+            </button>
+          )}
+        </div>
       </aside>
       <main inert={menu}>
         <header className="flex items-center gap-3">
           <button
             className="desktop icon"
             aria-label="Toggle sidebar"
+            aria-expanded={!collapsed}
+            aria-controls="sidebar"
             onClick={() => setCollapsed(!collapsed)}
           >
-            <Menu size={19} />
+            <PanelLeft size={19} />
           </button>
           <button
             className="mobile icon"
             aria-label="Open menu"
+            ref={menuToggle}
+            aria-expanded={menu}
+            aria-controls="sidebar"
             onClick={() => setMenu(true)}
           >
             <Menu />
@@ -499,7 +555,9 @@ export default function Workspace({
           <button className="finder" onClick={() => setPanel("search")}>
             <Search size={17} />
             <span>Search workspace</span>
-            <kbd>{/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd>
+            <kbd aria-hidden="true">
+              {/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} K
+            </kbd>
           </button>
           <button
             className="status ml-auto"
@@ -511,10 +569,23 @@ export default function Workspace({
             {saving ? "Saving…" : status}
             {snapshot.pending ? " · " + snapshot.pending + " pending" : ""}
           </button>
+          {view !== "activity" &&
+            !draft &&
+            !layout.hidden.includes("activity") && (
+              <button
+                aria-label="Open assistant"
+                title="Open assistant"
+                className="icon assistant-launch"
+                onClick={() => ask("")}
+              >
+                <Sparkles size={19} />
+              </button>
+            )}
           <Theme />
           <button
             className="icon"
             aria-label="Lock now"
+            title="Lock vault"
             onClick={() => {
               if (leave()) lock();
             }}
@@ -531,6 +602,7 @@ export default function Workspace({
         </header>
         <section
           className="desk"
+          data-view={draft ? "editor" : view}
           onChangeCapture={() => {
             if (draft && !isWriting(draft.initial)) dirty.current = true;
           }}
@@ -611,6 +683,7 @@ export default function Workspace({
           ) : !draft && view === "activity" ? (
             <Suspense fallback={<p>Opening assistant…</p>}>
               <Assistant
+                key={seed}
                 items={items}
                 seed={seed}
                 open={open}
@@ -847,8 +920,15 @@ export default function Workspace({
               />
             </Preferences>
           ) : view === "home" ? (
-            <>
-              <Home actions={actions} items={items} owner={store.owner} />
+            <Home
+              actions={actions}
+              items={items}
+              owner={store.owner}
+              plan={(date) => {
+                if (go("planner")) selectDate(date);
+              }}
+              showPlan={!layout.hidden.includes("planner")}
+            >
               {!layout.hidden.includes("insights") && (
                 <Suspense fallback={null}>
                   <Brief
@@ -859,7 +939,7 @@ export default function Workspace({
                   />
                 </Suspense>
               )}
-            </>
+            </Home>
           ) : (
             <Collection
               key={view}
@@ -881,17 +961,6 @@ export default function Workspace({
             {layout.mobile.slice(2).map(mobile)}
           </div>
         )}
-        {view !== "activity" &&
-          !draft &&
-          !layout.hidden.includes("activity") && (
-            <button
-              aria-label="Open assistant"
-              className="primary assistant-launch"
-              onClick={() => ask("")}
-            >
-              <Bot size={21} />
-            </button>
-          )}
       </main>
       <dialog
         ref={dialog}
